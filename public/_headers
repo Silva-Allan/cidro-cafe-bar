@@ -1,4 +1,21 @@
-# Cloudflare Pages: cache longo para arquivos com hash; HTML sempre revalidado.
+# Cloudflare Pages: cabeçalhos HTTP.
+
+# Segurança, em todas as respostas
+/*
+  # o navegador não "adivinha" tipos de arquivo
+  X-Content-Type-Options: nosniff
+  # o site não pode ser embutido em iframe de terceiros (evita clickjacking)
+  X-Frame-Options: DENY
+  # ao sair para o WhatsApp/Google Maps, envia só a origem, não o caminho
+  Referrer-Policy: strict-origin-when-cross-origin
+  # só o próprio site usa o giroscópio (xícara 3D no celular); o resto fica bloqueado
+  Permissions-Policy: accelerometer=(self), gyroscope=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  # isola a janela de outras origens (os links externos abrem com rel="noopener")
+  Cross-Origin-Opener-Policy: same-origin
+  # HTTPS sempre, por 1 ano (o Cloudflare já serve tudo em HTTPS)
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+# Cache longo para arquivos com hash; HTML sempre revalidado
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
