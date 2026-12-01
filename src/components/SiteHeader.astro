@@ -1,0 +1,111 @@
+---
+/**
+ * Cabeçalho da landing. Duas peças:
+ *  - .palco-nav: sobre a sanefa do Ato 1 (links + status), sempre no HTML;
+ *  - .barra: barra fixa mínima (logo pequeno + links) que aparece depois do Ato 1.
+ *    Só existe com JS (IntersectionObserver); sem JS, o cabeçalho do palco basta.
+ */
+import { Image } from 'astro:assets';
+import logoCream from '../assets/logo-cream.png';
+import { menu } from '../data/menu';
+
+const LINKS = [
+  { href: '/cardapio', label: 'Cardápio' },
+  { href: '#casa', label: 'A Casa' },
+  { href: '#agenda', label: 'Agenda' },
+  { href: '#visite', label: 'Visite' },
+];
+const cfg = JSON.stringify(menu.rodizio);
+---
+
+<header class="palco-nav noite">
+  <nav aria-label="Principal">
+    <ul role="list">
+      {LINKS.map((l) => <li><a class="arabesco" href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <p class="status italic">
+    <span class="vela" aria-hidden="true"></span><span data-status={cfg}>Terça a sábado, a partir das 15h</span>
+  </p>
+</header>
+
+<div class="barra noite" data-barra hidden>
+  <a href="#topo" class="barra-logo" aria-label="Voltar ao início">
+    <Image src={logoCream} alt="" width={72} widths={[72, 144]} sizes="72px" loading="lazy" />
+  </a>
+  <nav aria-label="Atalhos">
+    <ul role="list">
+      {LINKS.map((l) => <li><a class="arabesco" href={l.href}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  import { status } from '../lib/hours';
+  const st = document.querySelector<HTMLElement>('.palco-nav [data-status]');
+  if (st?.dataset.status) st.textContent = status(new Date(), JSON.parse(st.dataset.status)).label;
+
+  const barra = document.querySelector<HTMLElement>('[data-barra]');
+  const palco = document.querySelector('[data-palco]');
+  if (barra && palco) {
+    barra.hidden = false;
+    new IntersectionObserver(([e]) => barra.classList.toggle('is-on', !e!.isIntersecting), {
+      rootMargin: '-80px 0px 0px 0px',
+    }).observe(palco);
+  }
+</script>
+
+<style>
+  .palco-nav {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 5;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 0 clamp(var(--s-2), 5vw, 5.5rem);
+    background: transparent;
+  }
+  ul { display: flex; gap: clamp(0.75rem, 2.2vw, 2rem); margin: 0; padding: 0; }
+  a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    font-family: var(--f-caps); font-weight: 600; font-size: 0.9375rem; letter-spacing: 0.2em;
+    text-decoration: none; color: var(--fg);
+  }
+  a:hover { color: var(--acc); }
+  .status { display: flex; align-items: center; gap: 0.6em; font-size: var(--t-small); white-space: nowrap; }
+  .vela { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: none; animation: vela 2.4s ease-in-out infinite; }
+  @keyframes vela { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  .barra {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    padding: 0 clamp(var(--s-2), 5vw, 5.5rem);
+    background: var(--noite);
+    border-bottom: 1px solid var(--rule);
+    transform: translateY(-100%);
+    visibility: hidden;
+    transition: transform var(--dur-cena) var(--ease-entrada), visibility 0s linear var(--dur-cena);
+  }
+  .barra.is-on { transform: none; visibility: visible; transition: transform var(--dur-cena) var(--ease-entrada); }
+  .barra-logo img { width: 72px; height: auto; }
+
+  @media (max-width: 759px) {
+    .palco-nav {
+      height: auto; flex-direction: column; align-items: center; gap: 30px; padding: 2px var(--s-2) 0;
+    }
+    .palco-nav ul { justify-content: center; }
+    a { font-size: 0.8125rem; letter-spacing: 0.14em; }
+    ul { gap: 0.875rem; }
+    .barra { padding: 0 var(--s-2); }
+    .barra-logo img { width: 56px; }
+  }
+</style>

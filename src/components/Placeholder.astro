@@ -1,0 +1,81 @@
+---
+/**
+ * Lugar de uma foto. Sem `media.src`: borda tracejada e o rótulo em itálico.
+ * Com foto: a imagem (já tratada por `npm run fotos`) recortada no formato.
+ */
+import { Image } from 'astro:assets';
+import type { Media, Shape } from '../data/media';
+
+interface Props {
+  shape?: Shape;
+  label: string;
+  media?: Media;
+  /** largura de exibição, para o navegador escolher o arquivo certo */
+  sizes?: string;
+  /** a 1ª dobra (LCP) não deve ser lazy */
+  eager?: boolean;
+  class?: string;
+  style?: string;
+  [key: `data-${string}`]: string | number | undefined;
+}
+const { shape = 'rect', label, media, sizes = '(min-width: 900px) 33vw, 90vw', eager = false, class: cls, style, ...rest } = Astro.props;
+---
+
+<figure
+  class:list={['ph', media?.cutout && media.src ? 'ph--recorte' : `ph--${shape}`, { 'ph--foto': media?.src && !media.cutout }, cls]}
+  style={style}
+  {...rest}
+>
+  {
+    media?.src ? (
+      <Image
+        src={media.src}
+        alt={media.alt}
+        widths={[160, 240, 320, 480, 640, 960, 1280, 1600].filter((w) => w <= media.src!.width)}
+        sizes={sizes}
+        quality={media.cutout ? 90 : undefined}
+        class="ph-img foto"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    ) : (
+      <figcaption class="ph-label">[Foto] {label}</figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .ph {
+    display: grid;
+    place-items: center;
+    margin: 0;
+    border: 1px dashed var(--rule);
+    overflow: hidden;
+    text-align: center;
+    color: var(--fg);
+  }
+  /* a foto preenche a moldura sem ditar a altura: quem manda é o aspect-ratio do formato */
+  .ph--foto { position: relative; border: 0; background: var(--noite); }
+  .ph--foto .ph-img { position: absolute; inset: 0; }
+  .ph--oval { border-radius: 50%; aspect-ratio: 4 / 3; }
+  .ph--circle { border-radius: 50%; aspect-ratio: 1; }
+  .ph--arch { border-radius: 999px 999px 8px 8px; aspect-ratio: 2 / 3; }
+  .ph--rect { aspect-ratio: 4 / 3; }
+  .ph-label {
+    font-style: italic;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    padding: 0.75rem 1rem;
+    max-width: 24ch;
+    opacity: 0.85;
+  }
+  .ph-img { width: 100%; height: 100%; object-fit: cover; }
+  /* peça recortada: solta na parede, sem moldura, com sombra leve de objeto pendurado */
+  .ph--recorte { display: block; border: 0; overflow: visible; background: none; }
+  .ph--recorte .ph-img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    filter: var(--sombra, drop-shadow(0 6px 8px rgb(70 0 2 / 0.16)));
+  }
+</style>

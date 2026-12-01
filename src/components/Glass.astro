@@ -1,0 +1,41 @@
+---
+/** Desenho de traço do copo do drink, no espírito dos ornamentos (linha fina, sem preenchimento). */
+import type { Item } from '../data/schema';
+
+interface Props {
+  type: NonNullable<Item['glass']>;
+  size?: number;
+}
+const { type, size = 30 } = Astro.props;
+
+// viewBox 0 0 30 44; base do copo em y≈42
+const PATHS: Record<Props['type'], string> = {
+  coupe: 'M4 9c0 7 5 11 11 11s11-4 11-11Z M15 20v18 M8 42c2-2.5 5-4 7-4s5 1.5 7 4Z',
+  martini: 'M3 8h24L15 22Z M15 22v16 M8 42c2-2.5 5-4 7-4s5 1.5 7 4Z',
+  flute: 'M10 3h10c0 13-1 21-5 23-4-2-5-10-5-23Z M15 26v12 M9 42c2-2.5 4-4 6-4s4 1.5 6 4Z',
+  taca: 'M7 4h16c1 9-2 17-8 18-6-1-9-9-8-18Z M15 22v16 M8 42c2-2.5 5-4 7-4s5 1.5 7 4Z',
+  rocks: 'M5 20h20l-2 22H7Z M7.4 35h15.2 M10 26l4 4 M16 24l3 3',
+  highball: 'M8 6h14l-1.5 36h-11Z M9.5 30h11',
+  xicara: 'M4 20h18v8c0 6-4 10-9 10s-9-4-9-10Z M22 23c4 0 5 2 5 4s-2 4-5 4 M2 42h24',
+  caneca: 'M5 14h17v24c0 2-1 4-3 4H8c-2 0-3-2-3-4Z M22 19c4 0 5 3 5 6s-1 6-5 6',
+};
+---
+
+<svg
+  class="glass"
+  viewBox="0 0 30 44"
+  width={size}
+  height={(size * 44) / 30}
+  aria-hidden="true"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1"
+  stroke-linejoin="round"
+  stroke-linecap="round"
+>
+  <path d={PATHS[type]}></path>
+</svg>
+
+<style>
+  .glass { color: var(--acc); flex: none; overflow: visible; }
+</style>

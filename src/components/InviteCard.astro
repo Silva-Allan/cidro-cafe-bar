@@ -1,0 +1,139 @@
+---
+/**
+ * Cartão-convite do Ato 5: filete duplo dourado, data calculada, contagem regressiva
+ * e botão de reserva que só libera quando a janela de reservas abre.
+ * Sem JS: data do build e link direto para o WhatsApp (sem bloqueio nem contagem).
+ */
+import ReserveForm from './ReserveForm.astro';
+import { menu } from '../data/menu';
+import type { ReservationKind } from '../lib/whatsapp';
+
+interface Props {
+  kind: Exclude<ReservationKind, 'mesa'>;
+  /** data já formatada no build ("Sábado, 05 de dezembro"); o navegador recalcula */
+  date: string;
+  title: string;
+  when: string;
+  text: string;
+  cta: string;
+  variant?: 'primary' | 'secondary';
+}
+const { kind, date, title, when, text, cta, variant = 'primary' } = Astro.props;
+const cfg = JSON.stringify(kind === 'rodizio' ? menu.rodizio : menu.brunch);
+const nome = kind === 'rodizio' ? 'o rodízio' : 'o brunch';
+---
+
+<article class="convite frame" data-convite={kind} data-cfg={cfg} data-cta={cta} data-nome={nome}>
+  <p class="label convite-data" data-next={kind}>{date}</p>
+  <h3 class="script convite-titulo">{title}</h3>
+  <p class="convite-texto">{text}</p>
+  <p class="convite-quando">{when}</p>
+
+  <div class="contagem" data-contagem hidden>
+    <p class="label contagem-rotulo" data-c-rotulo></p>
+    <div class="relogio" role="timer" aria-hidden="true">
+      <span class="unid"><b data-c="d">0</b><small>dias</small></span>
+      <span class="unid"><b data-c="h">00</b><small>horas</small></span>
+      <span class="unid"><b data-c="m">00</b><small>min</small></span>
+      <span class="unid"><b data-c="s">00</b><small>seg</small></span>
+    </div>
+    <p class="contagem-nota italic" data-c-nota></p>
+  </div>
+
+  <ReserveForm kind={kind} label={cta} variant={variant} id={`reserva-${kind}`} />
+</article>
+
+<script>
+  import { dataCurta, dataLonga, proximaJanela, quando, quandoCurto, restante, upcomingDates } from '../lib/convite';
+
+  for (const card of document.querySelectorAll<HTMLElement>('[data-convite]')) {
+    const kind = card.dataset.convite as 'rodizio' | 'brunch';
+    const ev = JSON.parse(card.dataset.cfg!);
+    const box = card.querySelector<HTMLElement>('[data-reserva]')!;
+    const btn = box.querySelector<HTMLAnchorElement>('[data-reserva-toggle]')!;
+    const cont = card.querySelector<HTMLElement>('[data-contagem]')!;
+    const rotulo = cont.querySelector<HTMLElement>('[data-c-rotulo]')!;
+    const nota = cont.querySelector<HTMLElement>('[data-c-nota]')!;
+    const dataEl = card.querySelector<HTMLElement>('[data-next]')!;
+    const cel = Object.fromEntries([...cont.querySelectorAll<HTMLElement>('[data-c]')].map((e) => [e.dataset.c!, e]));
+    const cta = card.dataset.cta!;
+    const nome = card.dataset.nome!;
+    cont.hidden = false;
+    let chave = '';
+
+    const tick = () => {
+      const now = new Date();
+      const prox = proximaJanela(now, upcomingDates(kind, now, ev), ev.from, ev.reservas);
+      if (!prox) {
+        cont.hidden = true;
+        return;
+      }
+      const { janela: j, estado } = prox;
+      const alvo = estado === 'em-breve' ? j.abre : j.comeca;
+      const t = restante(alvo.getTime() - now.getTime());
+      cel.d!.textContent = String(t.d);
+      cel.h!.textContent = String(t.h).padStart(2, '0');
+      cel.m!.textContent = String(t.m).padStart(2, '0');
+      cel.s!.textContent = String(t.s).padStart(2, '0');
+
+      // textos e bloqueio só mudam quando muda o estado ou a data (não a cada segundo)
+      const k = `${estado}|${j.date}`;
+      if (k === chave) return;
+      chave = k;
+      dataEl.textContent = dataLonga(j.date);
+      card.dataset.estado = estado;
+      if (estado === 'em-breve') {
+        rotulo.textContent = 'Reservas abrem em';
+        nota.textContent = `As reservas para ${nome} de ${dataCurta(j.date)}, abrem ${quando(j.abre)}.`;
+        box.dataset.bloqueado = 'true';
+        btn.setAttribute('aria-disabled', 'true');
+        btn.textContent = `Abre ${quandoCurto(j.abre)}`;
+      } else {
+        rotulo.textContent = `Faltam para ${nome}`;
+        nota.textContent = 'Reservas abertas: garanta a sua mesa.';
+        box.dataset.bloqueado = 'false';
+        btn.removeAttribute('aria-disabled');
+        btn.textContent = cta;
+      }
+    };
+    tick();
+    setInterval(tick, 1000);
+  }
+</script>
+
+<style>
+  .convite {
+    --rule: rgb(196 162 113 / 0.55);
+    position: relative;
+    margin: 6px;
+    padding: var(--s-6) var(--s-4) var(--s-4);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .convite-data { color: var(--acc); }
+  .convite-titulo { font-size: clamp(2.25rem, 1.8rem + 1.6vw, 3rem); }
+  .convite-texto { max-width: 30rem; }
+  .convite-quando { font-size: 1.25rem; font-weight: 600; margin-bottom: var(--s-1); }
+
+  /* contagem regressiva: algarismos em versalete, unidades em itálico, filetes entre elas */
+  .contagem { display: grid; justify-items: center; gap: var(--s-1); margin-block: var(--s-1) var(--s-2); }
+  .contagem-rotulo { color: var(--acc); }
+  .relogio { display: flex; align-items: stretch; border-block: 1px solid var(--rule); }
+  .unid { display: grid; justify-items: center; min-width: 4.25rem; padding: 0.5rem 0.75rem; }
+  .unid + .unid { border-left: 1px solid var(--rule); }
+  .unid b {
+    font-family: var(--f-text); font-weight: 400; font-size: 2rem; line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums; /* sem "pular" a cada segundo */
+  }
+  .unid small { font-style: italic; font-size: 0.8125rem; opacity: 0.85; }
+  .contagem-nota { font-size: 0.9375rem; max-width: 26rem; }
+  .convite[data-estado='aberta'] .contagem-rotulo { color: var(--fg); }
+  @media (max-width: 599px) {
+    .convite { padding: var(--s-4) var(--s-2) var(--s-3); }
+    .unid { min-width: 3.5rem; padding: 0.375rem 0.5rem; }
+    .unid b { font-size: 1.625rem; }
+  }
+</style>

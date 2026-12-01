@@ -1,0 +1,492 @@
+---
+/**
+ * Landing: a peça em 6 atos. Etapa 3 = versão estática (sem animação).
+ * Fundos: Ato 1 noite · Atos 2–3 papel · Ato 4 vira papel→noite · Atos 5–6 e rodapé noite.
+ * Ganchos para a etapa 4: data-palco, .curtain/.fold, data-depth, .peca [data-layer], .virada.
+ */
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Curtain from '../components/Curtain.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Ornament from '../components/Ornament.astro';
+import Placeholder from '../components/Placeholder.astro';
+import InviteCard from '../components/InviteCard.astro';
+import ReserveForm from '../components/ReserveForm.astro';
+import logoCream from '../assets/logo-cream.png';
+import '../styles/motion.css';
+// modelo 3D da peça do Ato 3 (otimizado; licença em docs/3d/LICENCA.md)
+import modeloXicara from '../assets/3d/xicara.glb?url';
+import { menu } from '../data/menu';
+import { MAP, MOMENT_PHOTOS, PIECE, WALL } from '../data/media';
+import { nextBrunch, nextRodizio } from '../lib/agenda';
+import { fmtHour, fmtLongDate, hm } from '../lib/time';
+import { waLink } from '../lib/whatsapp';
+import { eventsLd, restaurantLd } from '../lib/seo';
+import { SITE } from '../data/site';
+
+const now = new Date();
+const r = menu.rodizio;
+const b = menu.brunch;
+const rodDate = fmtLongDate(nextRodizio(now, r));
+const brunchDate = fmtLongDate(nextBrunch(now, b));
+const brunchPrice = b.price ? `R$${b.price} por pessoa` : '[PREÇO]';
+
+// Ato 2: 4 peças soltas ao redor do texto (desktop) e 4 numa fileira abaixo
+const soltas = WALL.slice(0, 4);
+const fileira = WALL.slice(4);
+const POS = [
+  { x: '5%', y: '16%', w: '210px' }, // xícara
+  { x: '11%', y: '46%', w: '175px' }, // bailarina
+  { x: '76%', y: '12%', w: '215px' }, // prato
+  { x: '80%', y: '44%', w: '150px' }, // taça coupe
+];
+
+const MOMENTS_CARDS = [
+  {
+    slug: 'tarde', title: 'Tarde', when: 'Terça a sábado · a partir das 15h',
+    text: 'Cafés, chás servidos no bule, toasts e doces. O crème brûlée leva capim-cidró.',
+    link: 'Cardápio da tarde', tone: 'papel',
+  },
+  {
+    slug: 'jantar', title: 'Jantar', when: 'Terça a sexta · das 19h às 22h30',
+    text: 'Polvo na manteiga de ervas, confit de pato, risotos e massas feitas na casa.',
+    link: 'Menu do jantar', tone: 'veludo',
+  },
+  {
+    slug: 'bar', title: 'Bar', when: 'Terça a sábado · até as 23h',
+    text: 'Coquetéis autorais, como o Cidró com espuma de capim-cidró, e uma carta de vinhos e espumantes.',
+    link: 'Carta do bar', tone: 'noite',
+  },
+] as const;
+
+const HOURS = [
+  ['Terça a sexta', '15h às 23h'],
+  ['Sábado, café e bar', '15h às 18h30'],
+  ['Sábado, rodízio (alternados)', `${fmtHour(hm(r.from))} às ${fmtHour(hm(r.to))}`],
+  ['2º domingo, brunch', `${fmtHour(hm(b.from))} às ${fmtHour(hm(b.to))}`],
+];
+// "Como chegar": abre o Google Maps direto nas coordenadas confirmadas (mais preciso que o endereço em texto)
+const MAPS = SITE.geo
+  ? `https://www.google.com/maps/search/?api=1&query=${SITE.geo.latitude}%2C${SITE.geo.longitude}`
+  : 'https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent('R. Borges de Medeiros, 312-E, Maria Goretti, Chapecó - SC, 89801-350');
+---
+
+<Base
+  title="Cidró Café Bar · Chapecó · café, jantar e bar de época"
+  description="Café-bar montado só com peças de época, garimpadas em antiquários. Café à tarde, jantar e coquetéis autorais à noite, rodízio de massas e brunch, em Chapecó (SC)."
+  path="/"
+  ld={[restaurantLd(new URL('/cardapio', Astro.site).href), ...eventsLd(menu)]}
+>
+  <script is:inline slot="head">
+    // Primeira visita da sessão e sem reduced motion: a cortina nasce fechada (CSS).
+    try {
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('cidro-cortina')) {
+        document.documentElement.classList.add('cortina');
+        sessionStorage.setItem('cidro-cortina', '1');
+      }
+    } catch (e) {}
+  </script>
+  <main id="conteudo">
+    <!-- ============ Ato I · Sobe o pano ============ -->
+    <section class="ato ato1 noite" id="topo" data-palco aria-labelledby="ato1-titulo">
+      <SiteHeader />
+      <Curtain />
+      <div class="palco">
+        <Picture
+          src={logoCream}
+          formats={["avif", "webp"]}
+          alt="Cidró Café Bar"
+          width={440}
+          widths={[300, 815]}
+          sizes="(min-width: 600px) 440px, 72vw"
+          class="logo-palco"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <h1 class="script titulo-palco" id="ato1-titulo">Reviver o passado para celebrar o presente</h1>
+        <p class="subtitulo italic">
+          Café-bar montado só com peças de época, garimpadas em antiquários. Café à tarde, coquetéis e jantar à noite, em Chapecó.
+        </p>
+        <div class="acoes">
+          <a class="btn btn--primary" href="/cardapio">Ver o cardápio</a>
+          <ReserveForm kind="mesa" label="Reservar uma mesa" variant="secondary" id="reserva-palco" align="inline" />
+        </div>
+        <Ornament tone="gold" width={200} class="orn-palco" />
+        <p class="label role">Role para entrar</p>
+      </div>
+    </section>
+
+    <!-- ============ Ato II · O garimpo ============ -->
+    <section class="ato ato2" id="casa" aria-labelledby="ato2-titulo">
+      <div class="parede" data-wall>
+        <div class="soltas">
+          {soltas.map((m, i) => (
+            <Placeholder
+              shape={m.shape}
+              label={m.label}
+              media={m}
+              class="louca louca--solta"
+              sizes="(min-width: 900px) 215px, 140px"
+              style={`--x:${POS[i]!.x};--y:${POS[i]!.y};--w:${POS[i]!.w}`}
+              data-depth={m.depth}
+            />
+          ))}
+        </div>
+        <div class="historia">
+          <h2 class="script h2" id="ato2-titulo">Nossa história</h2>
+          <Ornament width={200} />
+          <p>
+            O Cidró nasceu do amor por louças e objetos de decoração. Garimpando em antiquários e feiras, sem pressa, fomos juntando peça por peça até ter um café-bar inteiro de época.
+          </p>
+          <p>O nome vem do capim-cidró: o chá e o mate doce na casa da avó, o aroma que traz aconchego e aquece a alma.</p>
+          <p class="italic">Paredes repletas, onde o vazio não encontra lugar.</p>
+          <p class="script assinatura">Jardel e Vitor</p>
+        </div>
+        <div class="fileira">
+          {fileira.map((m) => (
+            <Placeholder shape={m.shape} label={m.label} media={m} class="louca" sizes="(min-width: 900px) 140px, 120px" data-depth={m.depth} />
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Ato III · A peça ============ -->
+    <section class="ato ato3" id="peca" aria-labelledby="ato3-titulo">
+      <div class="peca-grade">
+        <div class="peca-texto">
+          <h2 class="script h2" id="ato3-titulo">Cada xícara tem uma história</h2>
+          <p>Nada aqui é de catálogo. Cada peça foi escolhida numa feira, num antiquário ou numa viagem, e volta à mesa todos os dias.</p>
+          <dl class="ficha">
+            <div><dt class="caps">Peça</dt><dd class="italic">[NOME DA PEÇA]</dd></div>
+            <div><dt class="caps">Origem</dt><dd class="italic">[ONDE FOI GARIMPADA]</dd></div>
+            <div><dt class="caps">Época</dt><dd class="italic">[DÉCADA APROXIMADA]</dd></div>
+          </dl>
+        </div>
+        <div class="vitrine-col">
+          <figure class="vitrine" data-vitrine data-modelo={modeloXicara}>
+            <div class="peca" data-piece>
+              <div class="peca-corpo" data-piece-body>
+                <span class="camada" data-layer="sombra"></span>
+                <span class="camada" data-layer="pires"></span>
+                <span class="camada" data-layer="corpo"></span>
+                <span class="camada" data-layer="alca"></span>
+              </div>
+            </div>
+            <span class="luz" data-luz aria-hidden="true"></span>
+            <figcaption class="peca-rotulo italic">[Foto] {PIECE.label}</figcaption>
+          </figure>
+          <button type="button" class="btn btn--secondary giro" data-giro hidden>Inclinar com o celular</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Ato IV · Da tarde à noite ============ -->
+    <section class="ato ato4 virada" id="momentos" aria-labelledby="ato4-titulo">
+      <header class="cabeca">
+        <h2 class="script h2" id="ato4-titulo">A casa em três tempos</h2>
+      </header>
+      <div class="tempos">
+        {MOMENTS_CARDS.map((c) => (
+          <article class:list={['tempo', `tempo--${c.tone}`, { noite: c.tone !== 'papel' }]}>
+            <Placeholder shape="rect" label={MOMENT_PHOTOS[c.slug].label} media={MOMENT_PHOTOS[c.slug]} class="tempo-foto" />
+            <h3 class="script tempo-titulo">{c.title}</h3>
+            <p class="label tempo-quando">{c.when}</p>
+            <p class="tempo-texto">{c.text}</p>
+            <a class="tempo-link caps arabesco" href={`/cardapio#${c.slug}`}>{c.link}</a>
+          </article>
+        ))}
+      </div>
+      <div class="orn-virada" data-ouro><Ornament tone="gold" width={200} /></div>
+    </section>
+
+    <!-- ============ Ato V · Agenda ============ -->
+    <section class="ato ato5 noite" id="agenda" aria-labelledby="ato5-titulo">
+      <header class="cabeca">
+        <h2 class="script h2" id="ato5-titulo">Agenda</h2>
+      </header>
+      <div class="convites" data-agenda={JSON.stringify({ r, b: { to: b.to } })}>
+        <InviteCard
+          kind="rodizio"
+          date={rodDate}
+          title="Rodízio de massas e risotos"
+          when={`${fmtHour(hm(r.from))} às ${fmtHour(hm(r.to))} · R$${r.price} por pessoa`}
+          text="Sorrentino, ravioli, gnocchi, lasanha e cinco risotos, com aperitivos. Em sábados alternados."
+          cta="Reservar o rodízio"
+        />
+        <InviteCard
+          kind="brunch"
+          date={brunchDate}
+          title="Brunch"
+          when={`${fmtHour(hm(b.from))} às ${fmtHour(hm(b.to))} · ${brunchPrice}`}
+          text="Um convite a desacelerar. Buffet compartilhado para toda a família, no 2º domingo de cada mês."
+          cta="Reservar o brunch"
+          variant="secondary"
+        />
+      </div>
+    </section>
+
+    <!-- ============ Ato VI · Visite ============ -->
+    <section class="ato ato6 noite" id="visite" aria-labelledby="ato6-titulo">
+      <header class="cabeca">
+        <h2 class="script h2" id="ato6-titulo">Visite</h2>
+      </header>
+      <div class="visite-grade">
+        <div class="visite-info">
+          <h3 class="label">Endereço</h3>
+          <address>
+            R. Borges de Medeiros, 312-E<br />Maria Goretti, Chapecó (SC)<br />89801-350
+          </address>
+          <h3 class="label">Horários</h3>
+          <dl class="horarios">
+            {HOURS.map(([d, h]) => (
+              <div class="hora">
+                <dt>{d}</dt>
+                <span class="pontos" aria-hidden="true"></span>
+                <dd>{h}</dd>
+              </div>
+            ))}
+          </dl>
+          <div class="visite-botoes">
+            <a class="btn btn--primary" href={waLink()} target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn--secondary" href="https://instagram.com/cidrocafebar" target="_blank" rel="noopener">@cidrocafebar</a>
+            <a class="btn btn--secondary" href={MAPS} target="_blank" rel="noopener">Como chegar</a>
+          </div>
+        </div>
+        <a class="mapa" href={MAPS} target="_blank" rel="noopener" aria-label="Abrir o endereço no Google Maps">
+          <Placeholder shape="rect" label={MAP.label} media={MAP} class="mapa-ph" sizes="(min-width: 900px) 56vw, 92vw" />
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape noite">
+    <Ornament tone="gold" width={200} />
+    <p class="script rodape-assinatura">Com carinho, Jardel e Vitor</p>
+    <p class="caps rodape-nome">Cidró Café Bar · Chapecó (SC)</p>
+  </footer>
+  <div class="cortina-final" aria-hidden="true"><span></span><span></span></div>
+</Base>
+
+<script>
+  // Motion: carregado depois da primeira pintura. Na primeira visita (cortina
+  // fechada pelo CSS), vem logo; nas demais, quando o navegador estiver ocioso.
+  const load = () => import('../motion/main');
+  if (document.documentElement.classList.contains('cortina')) requestAnimationFrame(() => setTimeout(load, 0));
+  else if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });
+  else setTimeout(load, 300);
+</script>
+
+
+<style>
+  .ato { position: relative; background: var(--bg); color: var(--fg); }
+  .cabeca { text-align: center; margin-bottom: var(--s-6); }
+  .cabeca .label { margin-bottom: var(--s-1); }
+
+  /* ---------- Ato I ---------- */
+  .ato1 {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 110px clamp(48px, calc(19vw - 4px), 300px) var(--s-6);
+  }
+  .palco {
+    position: relative;
+    z-index: 2;
+    max-width: 46rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--s-2);
+  }
+  .logo-palco { width: min(440px, 72vw); height: auto; view-transition-name: logo; margin-block: var(--s-1); }
+  .titulo-palco { font-size: var(--t-h1); color: var(--creme); }
+  .subtitulo { max-width: 36rem; font-size: 1.1875rem; }
+  .acoes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+  .orn-palco { margin-top: var(--s-4); }
+  .role { opacity: 0.85; }
+
+  /* ---------- Ato II ---------- */
+  .ato2 { padding: var(--s-12) var(--s-4); }
+  .parede { position: relative; max-width: var(--page); margin: 0 auto; }
+  .historia {
+    position: relative;
+    z-index: 1;
+    max-width: 33rem;
+    margin: 0 auto;
+    text-align: center;
+    display: grid;
+    gap: var(--s-2);
+  }
+  .historia .h2 { margin-top: var(--s-1); }
+  .assinatura { font-size: 2.25rem; margin-top: var(--s-1); }
+  .fileira { display: flex; justify-content: center; align-items: flex-end; gap: var(--s-6); margin-top: var(--s-8); }
+  /* recortes da fileira: mesma altura, largura natural (busto, colher, talheres e taça são esguios) */
+  .fileira :global(.louca) { width: auto; }
+  .fileira :global(.ph--recorte .ph-img) { height: 200px; width: auto; }
+  @media (min-width: 900px) {
+    .louca--solta { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
+  }
+  @media (max-width: 899px) {
+    .soltas, .fileira {
+      display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); align-items: center; justify-items: center;
+      max-width: 20rem; margin: 0 auto;
+    }
+    .louca { width: 100%; max-width: 8.5rem; }
+    .fileira :global(.ph--recorte .ph-img) { height: 160px; }
+    .soltas { margin-bottom: var(--s-6); }
+    .fileira { margin-top: var(--s-6); }
+    .fileira :global(.louca) { width: auto; }
+  }
+
+  /* ---------- Ato III ---------- */
+  .ato3 { padding: var(--s-12) var(--s-4); border-top: 1px solid var(--rule); }
+  .peca-grade {
+    max-width: var(--page); margin: 0 auto;
+    display: grid; grid-template-columns: 1fr; gap: var(--s-8); align-items: center;
+  }
+  @media (min-width: 900px) { .peca-grade { grid-template-columns: 5fr 7fr; } }
+  .peca-texto { display: grid; gap: var(--s-2); max-width: 30rem; }
+  .peca-texto .h2 { margin-bottom: var(--s-1); }
+  .ficha { border-top: 1px solid var(--rule); padding-top: var(--s-2); margin-top: var(--s-1); display: grid; gap: 0.25rem; }
+  .ficha div { display: grid; grid-template-columns: 6.5rem 1fr; align-items: baseline; }
+  .ficha dt { font-size: 1rem; letter-spacing: 0.2em; }
+  .ficha dd { margin: 0; }
+  .vitrine-col { display: grid; justify-items: center; gap: var(--s-2); }
+  .vitrine {
+    position: relative;
+    margin: 10px auto;
+    width: min(520px, calc(100% - 20px));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    outline: 1px solid var(--rule);
+    outline-offset: 10px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .peca { grid-area: 1 / 1; position: relative; width: 70%; aspect-ratio: 1; perspective: 900px; }
+  .peca-corpo { position: absolute; inset: 0; }
+  /* Enquanto não há foto: as 4 camadas desenhadas a traço tracejado, para o 3D se ler. */
+  .camada { position: absolute; border: 1px dashed var(--rule); }
+  .camada[data-layer='sombra'] { left: 14%; right: 14%; bottom: 14%; height: 9%; border-radius: 50%; border-style: solid; background: rgb(70 0 2 / 0.06); border-color: transparent; }
+  .camada[data-layer='pires'] { left: 6%; right: 6%; bottom: 18%; height: 18%; border-radius: 50%; }
+  .camada[data-layer='corpo'] { left: 24%; right: 24%; top: 26%; bottom: 26%; border-radius: 6% 6% 48% 48% / 4% 4% 60% 60%; }
+  .camada[data-layer='alca'] { right: 12%; top: 34%; width: 16%; height: 22%; border-radius: 50%; }
+  .peca-rotulo {
+    grid-area: 1 / 1; align-self: end; margin-bottom: 9%;
+    font-size: 0.8125rem; text-align: center; max-width: 34ch; opacity: 0.8; z-index: 2;
+  }
+  /* luz quente que acompanha a rotação (o JS move --luz-x) */
+  .luz {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: 50%;
+    background: radial-gradient(circle at var(--luz-x, 50%) 35%, rgb(255 236 200 / 0.55), transparent 60%);
+    mix-blend-mode: soft-light;
+  }
+  .vitrine-dica { font-size: 0.875rem; opacity: 0.8; }
+  .credito { font-size: 0.75rem; opacity: 0.75; text-align: center; max-width: 34rem; }
+  .credito a { color: inherit; text-underline-offset: 0.2em; }
+  /* modo 3D: o canvas ocupa a vitrine; das camadas desenhadas, fica só a sombra no "chão" */
+  .vitrine--3d .peca { width: 92%; }
+  .vitrine--3d .camada:not([data-layer='sombra']),
+  .vitrine--3d .peca-rotulo { display: none; }
+  .vitrine--3d .camada[data-layer='sombra'] { left: 22%; right: 22%; bottom: 17%; height: 8%; filter: blur(6px); background: rgb(70 0 2 / 0.14); }
+  .peca :global(.peca-3d) {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    animation: peca-surge 0.6s var(--ease-entrada) both;
+  }
+  @keyframes peca-surge { from { opacity: 0; } }
+  @media not ((min-width: 900px) and (pointer: fine)) { .vitrine-dica { display: none; } }
+
+  /* ---------- Ato IV ---------- */
+  /* Estático: o fundo já vira de papel para noite atrás dos cartões. A etapa 4 troca isso
+     pela interpolação das cores do documento inteiro conforme a rolagem. */
+  .virada {
+    padding: var(--s-12) var(--s-4) var(--s-8);
+    background: linear-gradient(var(--papel) 0 30%, var(--noite) 70%);
+  }
+  .tempos {
+    max-width: var(--page); margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: var(--s-4);
+  }
+  .tempo {
+    background: var(--bg); color: var(--fg);
+    border: 1px solid var(--rule); outline: 1px solid var(--rule); outline-offset: 6px;
+    margin: 6px;
+    padding: var(--s-3) var(--s-3) var(--s-4);
+    display: flex; flex-direction: column; gap: var(--s-1);
+  }
+  /* hover leve (só ponteiro fino): o cartão sobe 6 px e a foto aproxima */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .tempo { transition: transform var(--dur-cena) var(--ease-entrada), opacity var(--dur-cena) var(--ease-entrada); }
+    .tempo:hover, .tempo:focus-within { transform: translateY(-6px); }
+    .tempo :global(.ph-img) { transition: transform 0.9s var(--ease-entrada); }
+    .tempo:hover :global(.ph-img) { transform: scale(1.04); }
+  }
+  .tempo--papel { --bg: var(--papel); --fg: var(--tinta); --acc: var(--tinta); }
+  .tempo--veludo { --bg: var(--veludo); --fg: var(--creme); --acc: var(--creme); --rule: rgb(239 226 203 / 0.45); }
+  .tempo-titulo { font-size: 2.75rem; margin-top: var(--s-2); }
+  .tempo-texto { flex: 1; }
+  .tempo-link {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s-2);
+    font-size: 0.9375rem; letter-spacing: 0.2em; color: var(--acc);
+    border-bottom: 1px solid currentColor;
+  }
+  .tempo-link:hover, .tempo-link:focus-visible { border-bottom-color: transparent; }
+  .orn-virada { margin-top: var(--s-8); }
+
+  /* ---------- Ato V ---------- */
+  .ato5 { padding: var(--s-12) var(--s-4); }
+  .convites {
+    max-width: 68rem; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--s-4);
+  }
+
+  /* ---------- Ato VI ---------- */
+  .ato6 { padding: var(--s-12) var(--s-4); border-top: 1px solid var(--rule); }
+  .visite-grade {
+    max-width: var(--page); margin: 0 auto;
+    display: grid; grid-template-columns: 1fr; gap: var(--s-6);
+  }
+  @media (min-width: 900px) { .visite-grade { grid-template-columns: 5fr 7fr; align-items: start; } }
+  .visite-info { display: grid; gap: var(--s-1); align-content: start; }
+  .visite-info .label { color: var(--acc); margin-top: var(--s-2); }
+  .visite-info .label:first-child { margin-top: 0; }
+  address { font-style: normal; font-size: 1.1875rem; }
+  .horarios { display: grid; gap: 0.25rem; }
+  .hora { display: flex; align-items: baseline; gap: 0.625rem; }
+  .hora dd { margin: 0; white-space: nowrap; }
+  .pontos { flex: 1; min-width: 1rem; border-bottom: 1px dotted var(--rule); transform: translateY(-0.3em); }
+  .visite-botoes { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-3); }
+  .mapa { display: block; text-decoration: none; color: inherit; }
+  .mapa :global(.mapa-ph) { aspect-ratio: 16 / 10; }
+
+  /* ---------- rodapé ---------- */
+  .rodape {
+    background: var(--bg); color: var(--fg);
+    text-align: center; padding: var(--s-8) var(--s-4) var(--s-6);
+    display: grid; gap: var(--s-2); justify-items: center;
+  }
+  .rodape-assinatura { font-size: 2.25rem; color: var(--acc); }
+  .rodape-nome { font-size: 0.875rem; letter-spacing: 0.24em; }
+
+  /* Celular: os atos abaixo da primeira tela só são montados (e as imagens deles só
+     baixam) quando se aproximam. Libera a banda do 4G para o logo (LCP).
+     No desktop não: os pins do GSAP medem essas seções. */
+  @media not ((min-width: 900px) and (pointer: fine)) {
+    .ato2, .ato3, .ato4, .ato5, .ato6, .rodape { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+  }
+
+  @media (max-width: 599px) {
+    .ato1 { padding: 120px 52px var(--s-6); }
+    .ato2, .ato3, .ato5, .ato6 { padding: var(--s-8) var(--s-3); }
+    .virada { padding: var(--s-8) var(--s-3) var(--s-6); }
+    .tempo-titulo { font-size: 2.25rem; }
+    .visite-botoes { flex-direction: column; align-items: stretch; }
+  }
+</style>

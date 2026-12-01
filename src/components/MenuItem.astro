@@ -1,0 +1,170 @@
+---
+/**
+ * Item do cardápio, em dois estilos, como no cardápio impresso da casa:
+ *  - 'prato': centralizado (nome em versalete, descrição em itálico, preço embaixo)
+ *  - 'lista': nome · pontilhado · preço (bebidas: cafés, drinks, vinhos…)
+ * Marcas: "sem glúten" vira o asterisco do impresso (nota no pé da folha), "autoral"
+ * vira o selo de cera, "vegano" e "serve 2" ficam em itálico discreto.
+ */
+import type { Item } from '../data/schema';
+import { normalize } from '../data/menu';
+import Price from './Price.astro';
+import Glass from './Glass.astro';
+import Selo from './Selo.astro';
+
+interface Props {
+  item: Item;
+  estilo?: 'prato' | 'lista';
+  /** sem botão de detalhe (versão de impressão) */
+  static?: boolean;
+}
+const { item, estilo = 'lista', static: isStatic = false } = Astro.props;
+// Variante única (ex.: "Garrafa") vira nota; várias viram linhas próprias.
+const single = item.variants?.length === 1 ? item.variants[0] : undefined;
+const multi = item.variants && item.variants.length > 1 ? item.variants : undefined;
+const meta = [single?.label, item.origin].filter(Boolean).join(' · ');
+const search = normalize([item.name, item.description, item.origin].filter(Boolean).join(' '));
+const semGluten = item.tags?.includes('sem-gluten');
+const autoral = item.tags?.includes('autoral');
+const discretas = [item.tags?.includes('vegano') && 'vegano', item.tags?.includes('serve-2') && 'serve 2'].filter(Boolean) as string[];
+---
+
+<article
+  class:list={['item', `item--${estilo}`, { 'item--glass': item.glass && estilo === 'lista' }]}
+  id={`item-${item.id}`}
+  data-item={item.id}
+  data-search={search}
+  data-tags={item.tags?.join(' ') ?? ''}
+>
+  {item.glass && estilo === 'lista' && <Glass type={item.glass} />}
+  <div class="body">
+    {
+      estilo === 'prato' ? (
+        <>
+          <h4 class="nome-prato">
+            <span class="name caps">{item.name}</span>
+            {semGluten && <span class="ast" aria-hidden="true">*</span>}
+            {semGluten && <span class="sr-only"> (tem opção sem glúten)</span>}
+          </h4>
+          {(autoral || discretas.length > 0) && (
+            <p class="marcas">
+              {autoral && <Selo />}
+              {discretas.map((t) => <span class="discreta">{t}</span>)}
+            </p>
+          )}
+          {item.description && <p class="desc">{item.description}</p>}
+          {multi ? (
+            <p class="variantes-prato">
+              {multi.map((v, i) => (
+                <>{i > 0 && <span class="sep"> · </span>}<span class="variant">{v.label}</span> <Price value={v.price} /></>
+              ))}
+            </p>
+          ) : (
+            <p class="preco-prato"><Price value={item.price} /></p>
+          )}
+        </>
+      ) : (
+        <>
+          <h4 class="line">
+            <span class="rotulo">
+              <span class="name caps">{item.name}</span>
+              {semGluten && <span class="ast" aria-hidden="true">*</span>}
+              {semGluten && <span class="sr-only"> (tem opção sem glúten)</span>}
+              {autoral && <> <Selo /></>}
+              {discretas.map((t) => <> <span class="discreta">{t}</span></>)}
+            </span>
+            {!multi && <span class="dots" aria-hidden="true" />}
+            {!multi && <Price value={item.price} />}
+          </h4>
+          {(item.description || meta) && (
+            <p class="desc">
+              {item.description}
+              {meta && <span class="meta">{meta}</span>}
+            </p>
+          )}
+          {multi && (
+            <ul role="list" class="variants">
+              {multi.map((v) => (
+                <li class="line">
+                  <span class="variant">{v.label}</span>
+                  <span class="dots" aria-hidden="true" />
+                  <Price value={v.price} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )
+    }
+  </div>
+  {!isStatic && <button type="button" class="open" data-open aria-label={`Ver detalhes: ${item.name}`} hidden />}
+</article>
+
+<style>
+  .item { position: relative; padding-block: 0.75rem; }
+  .ast { color: var(--acc); margin-left: 0.1em; }
+  .discreta {
+    font-style: italic; font-size: 0.875rem; color: var(--acc); white-space: nowrap;
+  }
+
+  /* ---------- prato: centralizado, como o cardápio impresso ---------- */
+  .item--prato { text-align: center; padding-block: 1.1rem; }
+  .nome-prato { margin: 0; font-weight: inherit; line-height: 1.3; }
+  .item--prato .name { font-size: 1.1875rem; letter-spacing: 0.24em; font-weight: 600; }
+  .marcas { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.15rem 0.75rem; margin-top: 0.3rem; }
+  .item--prato .desc { margin: 0.35rem auto 0; max-width: 30rem; font-size: 1.0625rem; }
+  .preco-prato { margin-top: 0.35rem; }
+  .preco-prato :global(.price) { font-size: 1.375rem; }
+  .variantes-prato { margin-top: 0.35rem; }
+  .variantes-prato .variant { font-style: italic; }
+  .sep { color: var(--rule); }
+
+  /* ---------- lista: nome · pontilhado · preço ---------- */
+  .item--glass {
+    display: grid;
+    grid-template-columns: 30px 1fr;
+    gap: 0 0.875rem;
+    align-items: start;
+  }
+  .item--glass :global(.glass) { margin-top: 0.1rem; }
+  /* nome (pode quebrar) · pontilhado · preço, alinhados pela última linha do nome */
+  .line {
+    display: flex;
+    align-items: last baseline;
+    gap: 0.625rem;
+    margin: 0;
+    font-size: var(--t-item);
+    font-weight: inherit;
+  }
+  .rotulo { flex: 0 1 auto; min-width: 0; line-height: 1.3; }
+  .name { font-size: var(--t-item); letter-spacing: 0.14em; line-height: 1.3; }
+  /* pontilhado: fundo repetido, para poder "correr" no hover */
+  .dots {
+    flex: 1 0 1rem;
+    min-width: 1rem;
+    height: 1px;
+    align-self: flex-end;
+    margin-bottom: 0.4em;
+    background: linear-gradient(to right, var(--rule) 1px, transparent 1px) 0 0 / 4px 1px repeat-x;
+  }
+  .item:hover .dots,
+  .item:focus-within .dots { animation: corre 0.8s linear infinite; }
+  @keyframes corre { to { background-position-x: 16px; } }
+  .desc { font-style: italic; font-size: 1.0625rem; line-height: 1.45; max-width: 34rem; margin-top: 0.125rem; }
+  .meta {
+    display: inline-block; font-style: normal; font-family: var(--f-caps); font-weight: 500;
+    font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: lowercase;
+  }
+  .desc:not(:has(> .meta:only-child)) .meta { margin-left: 0.5em; }
+  .variants { margin: 0.25rem 0 0; padding: 0; }
+  .variant { font-style: italic; }
+  .variants .line { font-size: 1.0625rem; }
+  .line :global(.price) { flex: none; }
+
+  /* o item inteiro abre o detalhe; o botão só existe com JS */
+  :global(html.js) .open {
+    display: block; position: absolute; inset: 0; width: 100%;
+    background: none; border: 0; padding: 0; cursor: pointer;
+  }
+  .open:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+</style>

@@ -1,0 +1,81 @@
+---
+/**
+ * Sanefa (faixa de veludo + franja recortada) e as duas cortinas laterais.
+ * Estado estático = cortina ABERTA. É só uma camada decorativa por cima do palco:
+ * o conteúdo (e o logo, que é o LCP) está no HTML e visível sem JS.
+ *
+ * Cada cortina tem sempre 50vw de largura e é DESLIZADA para fora da tela
+ * (transform), deixando à mostra só --open px. Assim abrir/fechar não muda o
+ * layout (sem CLS) e o tecido não deforma. As dobras (.fold) são para o balanço.
+ */
+const FOLDS = 12;
+---
+
+<div class="cortina" aria-hidden="true">
+  <div class="sanefa"></div>
+  <div class="curtain curtain--l">
+    {Array.from({ length: FOLDS }, () => <span class="fold" />)}
+  </div>
+  <div class="curtain curtain--r">
+    {Array.from({ length: FOLDS }, () => <span class="fold" />)}
+  </div>
+</div>
+
+<style>
+  .cortina {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+    /* largura visível quando aberta e quanto o tecido "recolhe" a 52% da altura */
+    --open: clamp(36px, calc(19vw - 20px), 280px);
+    --recolhe: calc(var(--open) * 0.2 * var(--rc));
+  }
+  .sanefa {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 90px;
+    z-index: 2;
+    /* faixa de 54 px + franja de meias-luas */
+    background:
+      linear-gradient(#4a0509, #4a0509) 0 0 / 100% 54px no-repeat,
+      radial-gradient(circle at 50% 0, #6B0E16 0 35px, transparent 36px) 0 54px / 72px 36px repeat-x;
+  }
+  .curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50vw;
+    display: flex;
+    overflow: hidden;
+    will-change: transform;
+  }
+  /* aberta: desliza para fora, sobrando --open px; o recolhido fica na borda interna */
+  .curtain--l {
+    left: 0;
+    justify-content: flex-end;
+    transform: translateX(calc(var(--open) - 50vw));
+    clip-path: polygon(0 0, 100% 0, 100% 30%, calc(100% - var(--recolhe)) 52%, 100% 74%, 100% 100%, 0 100%);
+  }
+  .curtain--r {
+    right: 0;
+    transform: translateX(calc(50vw - var(--open)));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 74%, var(--recolhe) 52%, 0 30%);
+  }
+  .fold {
+    flex: none;
+    width: 68px;
+    height: 100%;
+    background: linear-gradient(90deg, #3a0408 0, #6B0E16 32%, #8a1a22 50%, #6B0E16 68%, #3a0408 100%);
+    transform-origin: 50% 0;
+  }
+  @media (max-width: 759px) {
+    .sanefa {
+      height: 74px;
+      background:
+        linear-gradient(#4a0509, #4a0509) 0 0 / 100% 48px no-repeat,
+        radial-gradient(circle at 50% 0, #6B0E16 0 25px, transparent 26px) 0 48px / 52px 26px repeat-x;
+    }
+  }
+</style>

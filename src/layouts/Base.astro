@@ -1,0 +1,56 @@
+---
+import '../styles/tokens.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Tema inicial do documento (sem JS, é o tema que fica). */
+  theme?: 'papel' | 'noite';
+  /** Caminho canônico (ex.: "/cardapio"). */
+  path?: string;
+  noindex?: boolean;
+  /** JSON-LD (um objeto ou uma lista) */
+  ld?: object | object[];
+}
+
+const { title, description, theme = 'papel', path = Astro.url.pathname, noindex = false, ld } = Astro.props;
+const canonical = new URL(path, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+const ldList = ld ? (Array.isArray(ld) ? ld : [ld]) : [];
+---
+
+<!doctype html>
+<html lang="pt-BR" class={theme === 'noite' ? 'noite' : undefined}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content={theme === 'noite' ? '#1C0809' : '#F2E8D5'} />
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Cidró Café Bar" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="restaurant.restaurant" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo do Cidró Café Bar sobre cortina de veludo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ldList.map((x) => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,20 @@
+---
+/** Preço em reais, sem "R$" (como no cardápio impresso), em algarismos antigos. */
+interface Props {
+  value: number;
+}
+const { value } = Astro.props;
+const text = Number.isInteger(value) ? String(value) : value.toFixed(2).replace('.', ',');
+---
+
+<span class="price"><span class="sr-only">R$ </span>{text}</span>
+
+<style>
+  .price {
+    font-family: var(--f-text);
+    font-size: 1.25rem;
+    font-variant-numeric: oldstyle-nums;
+    color: var(--acc);
+    white-space: nowrap;
+  }
+</style>

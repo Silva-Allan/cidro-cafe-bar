@@ -1,0 +1,231 @@
+---
+/**
+ * Botão "Reservar" que, com JS, expande em linha para um mini-formulário
+ * (tipo, data, horário, pessoas) e abre o WhatsApp com a mensagem pronta.
+ * Sem JS: link direto para o wa.me, sem texto.
+ */
+import { menu } from '../data/menu';
+import { waLink, type ReservationKind } from '../lib/whatsapp';
+
+interface Props {
+  kind?: ReservationKind;
+  label: string;
+  variant?: 'primary' | 'secondary';
+  id: string;
+  align?: 'center' | 'start' | 'inline';
+}
+const { kind = 'mesa', label, variant = 'primary', id, align = 'center' } = Astro.props;
+const cfg = JSON.stringify({ r: menu.rodizio, b: menu.brunch });
+const KINDS: [ReservationKind, string][] = [
+  ['mesa', 'Mesa'],
+  ['rodizio', 'Rodízio'],
+  ['brunch', 'Brunch'],
+];
+---
+
+<div class:list={['reserva', `reserva--${align}`]} data-reserva data-kind={kind} data-cfg={cfg}>
+  <a
+    class:list={['btn', variant === 'primary' ? 'btn--primary' : 'btn--secondary', 'reserva-botao']}
+    href={waLink()}
+    target="_blank"
+    rel="noopener"
+    data-reserva-toggle
+    aria-controls={`${id}-form`}
+  >{label}</a>
+
+  <form class="reserva-form" id={`${id}-form`} data-reserva-form hidden aria-label={label}>
+    <div class="caixa">
+    <fieldset class="campo tipos">
+      <legend class="campo-rotulo">Reserva de</legend>
+      {KINDS.map(([k, l]) => (
+        <label class="tipo">
+          <input type="radio" name="kind" value={k} checked={k === kind} />
+          <span>{l}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="linha">
+      <label class="campo">
+        <span class="campo-rotulo">Data</span>
+        <select name="dateSel" data-date-select></select>
+        <input type="date" name="date" data-date-input />
+      </label>
+      <label class="campo">
+        <span class="campo-rotulo">Horário</span>
+        <select name="time" data-time></select>
+      </label>
+      <label class="campo">
+        <span class="campo-rotulo">Pessoas</span>
+        <select name="people">
+          {Array.from({ length: 12 }, (_, i) => i + 1).map((n) => (
+            <option value={n} selected={n === 2}>{n}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+    <p class="aviso italic" data-aviso aria-live="polite"></p>
+    <p class="previa italic" data-previa></p>
+    <div class="acoes">
+      <button type="submit" class="btn btn--primary">Enviar pelo WhatsApp</button>
+      <button type="button" class="cancelar" data-reserva-cancel>Cancelar</button>
+    </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  import { reservationMessage, waLink, type ReservationKind } from '../lib/whatsapp';
+  import { label, nextOpenDate, timesFor, today, upcomingBrunches, upcomingRodizios } from '../lib/reserve';
+  import { fmtHour, fmtWeekdayDate, hm } from '../lib/time';
+  import { janela } from '../lib/agenda';
+
+  for (const box of document.querySelectorAll<HTMLElement>('[data-reserva]')) {
+    const { r, b } = JSON.parse(box.dataset.cfg!);
+    const toggle = box.querySelector<HTMLAnchorElement>('[data-reserva-toggle]')!;
+    const form = box.querySelector<HTMLFormElement>('[data-reserva-form]')!;
+    const dateSel = form.querySelector<HTMLSelectElement>('[data-date-select]')!;
+    const dateInput = form.querySelector<HTMLInputElement>('[data-date-input]')!;
+    const timeSel = form.querySelector<HTMLSelectElement>('[data-time]')!;
+    const aviso = form.querySelector<HTMLElement>('[data-aviso]')!;
+    const previa = form.querySelector<HTMLElement>('[data-previa]')!;
+    const now = new Date();
+    dateInput.min = today(now);
+    toggle.setAttribute('aria-expanded', 'false');
+
+    const kind = () => (new FormData(form).get('kind') as ReservationKind) ?? 'mesa';
+    const date = () => (kind() === 'mesa' ? dateInput.value : dateSel.value);
+
+    /** próxima abertura de reservas (rodízio/brunch) quando nenhuma data está aberta */
+    let abreEm = '';
+    function fillDates() {
+      const k = kind();
+      abreEm = '';
+      const ev = k === 'rodizio' ? r : k === 'brunch' ? b : null;
+      const todas = k === 'rodizio' ? upcomingRodizios(now, r, 6) : k === 'brunch' ? upcomingBrunches(now, b, 4) : null;
+      dateSel.hidden = !todas;
+      dateInput.hidden = !!todas;
+      if (todas && ev) {
+        // só as datas cuja janela de reservas está aberta agora
+        const abertas = todas.filter((d) => {
+          const j = janela(d, ev.from, ev.reservas);
+          return now >= j.abre && now < j.comeca;
+        });
+        dateSel.replaceChildren(...abertas.map((d) => new Option(fmtWeekdayDate(d), d)));
+        if (!abertas.length) {
+          const prox = todas.map((d) => janela(d, ev.from, ev.reservas)).find((j) => now < j.abre);
+          if (prox) {
+            const dataAbre = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(prox.abre);
+            abreEm = `As reservas ${k === 'rodizio' ? 'do rodízio de' : 'do brunch de'} ${fmtWeekdayDate(prox.date)}, abrem ${fmtWeekdayDate(dataAbre)}, às ${fmtHour(hm(ev.reservas.abreAs))}.`;
+          }
+        }
+      } else if (!dateInput.value) dateInput.value = nextOpenDate(now);
+    }
+    function fillTimes() {
+      const prev = timeSel.value;
+      const times = date() ? timesFor(kind(), date()) : [];
+      const def = kind() === 'mesa' ? '19:00' : times[0];
+      timeSel.replaceChildren(...times.map((t) => new Option(label(t), t)));
+      timeSel.value = times.includes(prev) ? prev : times.includes(def!) ? def! : times[0] ?? '';
+      timeSel.disabled = times.length === 0;
+    }
+    function update() {
+      const d = date();
+      const times = d ? timesFor(kind(), d) : [];
+      aviso.textContent = abreEm || (d && times.length === 0 ? 'Nesse dia a casa está fechada. Abrimos de terça a sábado, a partir das 15h.' : '');
+      const ok = !!d && times.length > 0;
+      form.querySelector<HTMLButtonElement>('[type=submit]')!.disabled = !ok;
+      previa.textContent = ok
+        ? reservationMessage({ kind: kind(), date: d, time: timeSel.value, people: Number(new FormData(form).get('people')) })
+        : '';
+    }
+
+    toggle.addEventListener('click', (e) => {
+      e.preventDefault();
+      // o cartão do Ato 5 bloqueia o botão enquanto a janela de reservas não abre
+      if (box.dataset.bloqueado === 'true') return;
+      const open = form.hidden;
+      form.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        fillDates();
+        fillTimes();
+        update();
+        form.querySelector<HTMLInputElement>('input[name=kind]:checked')?.focus();
+      }
+    });
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'kind') fillDates();
+      if (t.name !== 'time' && t.name !== 'people') fillTimes();
+      update();
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!previa.textContent) return;
+      window.open(waLink(previa.textContent), '_blank', 'noopener');
+    });
+    form.querySelector('[data-reserva-cancel]')!.addEventListener('click', () => {
+      form.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.focus();
+    });
+  }
+</script>
+
+<style>
+  .reserva { display: flex; flex-direction: column; gap: var(--s-2); }
+  .reserva--center { align-items: center; }
+  .reserva--start { align-items: flex-start; }
+  .reserva-form { width: 100%; display: flex; justify-content: center; }
+  .caixa {
+    width: min(100%, 30rem);
+    padding: var(--s-3);
+    border: 1px solid var(--rule);
+    text-align: left;
+    display: grid;
+    gap: var(--s-2);
+  }
+  /* inline: o botão vira item da fileira de botões do pai e o formulário quebra para a linha de baixo */
+  .reserva--inline { display: contents; }
+  .reserva--inline .reserva-form { flex: 0 0 100%; }
+  .campo { display: grid; gap: 0.25rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+  .campo-rotulo {
+    font-family: var(--f-caps); font-weight: 600; font-size: 0.8125rem; letter-spacing: 0.2em;
+    padding: 0;
+  }
+  .tipos { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tipos legend { width: 100%; margin-bottom: 0.25rem; }
+  .tipo { position: relative; display: inline-flex; }
+  .tipo input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .tipo span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-2);
+    border: 1px solid var(--rule); font-family: var(--f-caps); font-weight: 600; letter-spacing: 0.16em; font-size: 0.875rem;
+  }
+  .tipo input:checked + span { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .tipo input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .linha { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-2); }
+  @media (max-width: 520px) {
+    .linha { grid-template-columns: 1fr 1fr; }
+    .linha .campo:first-child { grid-column: 1 / -1; }
+    .caixa { padding: var(--s-2); }
+    .acoes .btn { padding: 0 var(--s-2); letter-spacing: 0.12em; }
+  }
+  select, input[type='date'] {
+    min-height: 44px; width: 100%;
+    background: transparent; color: var(--fg);
+    border: 0; border-bottom: 1px solid var(--rule); border-radius: 0;
+    font-size: 1.0625rem; padding: 0 0.25rem;
+    color-scheme: light;
+  }
+  :global(.noite) select, :global(.noite) input[type='date'] { color-scheme: dark; }
+  select option { background: var(--bg); color: var(--fg); }
+  .aviso:empty, .previa:empty { display: none; }
+  .previa { border-left: 1px solid var(--acc); padding-left: var(--s-2); font-size: 1rem; }
+  .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+  .acoes .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+  .reserva-botao[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+  .cancelar {
+    background: none; border: 0; min-height: 44px; padding: 0 var(--s-1); cursor: pointer;
+    font-style: italic; text-decoration: underline; text-underline-offset: 0.2em;
+  }
+</style>

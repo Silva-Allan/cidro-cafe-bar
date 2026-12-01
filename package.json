@@ -1,0 +1,39 @@
+{
+  "name": "cidro-landing",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "test": "vitest run",
+    "screens": "node scripts/screens.mjs",
+    "pdf": "node scripts/pdf.mjs",
+    "verify:motion": "node scripts/verify-motion.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "fotos": "node scripts/fotos.mjs",
+    "mapa": "node scripts/mapa.mjs",
+    "favicon": "node scripts/favicon.mjs"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.0",
+    "@fontsource/cormorant-sc": "^5.3.0",
+    "@fontsource/pinyon-script": "^5.3.0",
+    "astro": "^5.18.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.29",
+    "sharp": "^0.34.5",
+    "three": "^0.187.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^24.19.4",
+    "@types/three": "^0.187.0",
+    "lighthouse": "^13.6.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

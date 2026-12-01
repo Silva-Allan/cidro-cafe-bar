@@ -1,0 +1,674 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import MenuItem from '../components/MenuItem.astro';
+import DesenhoSecao from '../components/DesenhoSecao.astro';
+import canto from '../assets/ornamentos/canto.png';
+import Price from '../components/Price.astro';
+import logoWine from '../assets/logo-wine.png';
+import logoCream from '../assets/logo-cream.png';
+import { estiloDaSecao, menu, MOMENTS, sectionsOf, TAG_LABEL } from '../data/menu';
+import { cardapioBoot } from '../lib/boot';
+import { restaurantLd } from '../lib/seo';
+// as duas fontes que mais aparecem no cardápio: pré-carregadas (mesmo arquivo do CSS, deduplicado pelo hash)
+import fontText from '@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2?url';
+import fontCaps from '@fontsource/cormorant-sc/files/cormorant-sc-latin-600-normal.woff2?url';
+import { nextRodizio } from '../lib/agenda';
+import { fmtHour, fmtWeekdayDate, hm } from '../lib/time';
+import { reservationMessage, waLink } from '../lib/whatsapp';
+
+const sectionToMoment = Object.fromEntries(menu.sections.map((s) => [s.slug, s.moment]));
+const noite = MOMENTS.filter((m) => m.theme === 'noite').map((m) => m.slug);
+const boot = cardapioBoot(sectionToMoment, noite);
+
+// Valor do build; o navegador recalcula ao abrir (o HTML é estático).
+const r = menu.rodizio;
+const rodDate = nextRodizio(new Date(), r);
+const rodHours = `${fmtHour(hm(r.from))} às ${fmtHour(hm(r.to))}`;
+const rodLink = waLink(reservationMessage({ kind: 'rodizio', date: rodDate, time: r.from, people: 2 }));
+const tags = Object.entries(TAG_LABEL);
+---
+
+<Base
+  title="Cardápio · Cidró Café Bar · Chapecó"
+  description="Cardápio de inverno 2026 do Cidró Café Bar, em Chapecó: cafés e chás, toasts e doces, petiscos, menu do jantar, drinks autorais e carta de vinhos."
+  path="/cardapio"
+  ld={restaurantLd(new URL('/cardapio', Astro.site).href)}
+>
+  <script is:inline slot="head" set:html={boot} />
+  <link rel="preload" slot="head" href={fontText} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" slot="head" href={fontCaps} as="font" type="font/woff2" crossorigin />
+
+  <header class="topo">
+    <a href="/" class="marca" aria-label="Cidró Café Bar, página inicial">
+      <Image src={logoWine} alt="" width={116} widths={[116, 232]} sizes="116px" class="logo logo--wine" loading="eager" fetchpriority="high" />
+      <Image src={logoCream} alt="" width={116} widths={[116, 232]} sizes="116px" class="logo logo--cream" loading="eager" />
+    </a>
+    <p class="estacao italic">Cardápio de inverno 2026</p>
+    <p class="status italic" aria-live="polite">
+      <span class="vela" aria-hidden="true"></span><span data-status={JSON.stringify(r)}>Terça a sábado, a partir das 15h</span>
+    </p>
+  </header>
+
+  <nav class="abas" aria-label="Momentos do cardápio">
+    <ul role="list">
+      {MOMENTS.map((m) => (
+        <li><a href={`#${m.slug}`} class="aba" data-tab={m.slug}>{m.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="layout">
+    <aside class="indice" aria-label="Categorias">
+      {MOMENTS.map((m) => (
+        <ul role="list" class="indice-lista" data-index-for={m.slug}>
+          {sectionsOf(m.slug).map((s) => (
+            <li><a href={`#${s.slug}`} data-spy={s.slug}>{s.title}</a></li>
+          ))}
+        </ul>
+      ))}
+    </aside>
+
+    <main id="conteudo" class="conteudo">
+      <form class="ferramentas" role="search" data-tools onsubmit="return false">
+        <label class="busca">
+          <span class="sr-only">Buscar no cardápio</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="M12.5 12.5 17 17"></path></svg>
+          <input type="search" name="q" placeholder="Buscar: polvo, gin, sem lactose…" autocomplete="off" enterkeyhint="search" data-search />
+        </label>
+        <fieldset class="filtros">
+          <legend class="sr-only">Filtrar por</legend>
+          {tags.map(([slug, label]) => (
+            <label class="filtro">
+              <input type="checkbox" value={slug} data-filter />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+        <p class="resultado italic" aria-live="polite" data-result></p>
+      </form>
+
+      {MOMENTS.map((m) => (
+        <section
+          class:list={['painel', { noite: m.theme === 'noite' }]}
+          id={m.slug}
+          data-panel={m.slug}
+          aria-labelledby={`titulo-${m.slug}`}
+        >
+          <header class="painel-cabeca">
+            <h2 class="script titulo" id={`titulo-${m.slug}`}>{m.label}</h2>
+            <p class="label">{m.when}</p>
+          </header>
+
+          {sectionsOf(m.slug).map((s) => (
+            <section class="secao folha" id={s.slug} data-section aria-labelledby={`sec-${s.slug}`} style={`--canto: url(${canto.src})`}>
+              <span class="canto canto--se" aria-hidden="true" />
+              <span class="canto canto--sd" aria-hidden="true" />
+              <span class="canto canto--ie" aria-hidden="true" />
+              <span class="canto canto--id" aria-hidden="true" />
+              <header class="folha-cabeca">
+                <DesenhoSecao slug={s.slug} />
+                <h3 class="script secao-titulo" id={`sec-${s.slug}`}>{s.title}</h3>
+                {s.note && <p class="nota italic">{s.note}</p>}
+              </header>
+              {s.extras && (
+                <p class="extras italic">
+                  Adicionais:{' '}
+                  {s.extras.map((x, i) => (
+                    <>{i > 0 && ' · '}{x.label.toLowerCase()}{' '}<span class="mais">+</span><Price value={x.price} /></>
+                  ))}
+                </p>
+              )}
+              <div class:list={['itens', `itens--${estiloDaSecao(s.slug)}`]}>
+                {s.items.map((item) => <MenuItem item={item} estilo={estiloDaSecao(s.slug)} />)}
+              </div>
+              {s.items.some((i) => i.tags?.includes('sem-gluten')) && <p class="rodape-folha italic">*Contém opção sem glúten.</p>}
+            </section>
+          ))}
+
+          <div class="vazio" data-empty hidden>
+            <p class="italic">Nada por aqui com essa busca.</p>
+            <p class="vazio-outros" data-elsewhere></p>
+            <button type="button" class="btn btn--secondary" data-clear>Limpar a busca</button>
+          </div>
+        </section>
+      ))}
+
+      <section class="rodizio noite" aria-labelledby="rodizio-titulo">
+        <div class="frame rodizio-moldura">
+          <div>
+            <h2 class="script rodizio-titulo" id="rodizio-titulo">Rodízio de massas e risotos</h2>
+            <p class="rodizio-quando">
+              Próximo: <span data-rod-date>{fmtWeekdayDate(rodDate)}</span> · {rodHours} · R${r.price} por pessoa
+            </p>
+            <details class="rodizio-menu">
+              <summary class="caps">O que é servido</summary>
+              <div class="rodizio-colunas">
+                <div><h3 class="label">Massas</h3><ul role="list">{r.menu.massas.map((x) => <li>{x}</li>)}</ul></div>
+                <div><h3 class="label">Risotos</h3><ul role="list">{r.menu.risotos.map((x) => <li>{x}</li>)}</ul></div>
+                <div><h3 class="label">Aperitivos</h3><ul role="list">{r.menu.aperitivos.map((x) => <li>{x}</li>)}</ul></div>
+              </div>
+            </details>
+          </div>
+          <a class="btn btn--primary" href={rodLink} data-rod-link target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <p class="caps">Cidró Café Bar</p>
+    <p>R. Borges de Medeiros, 312-E · Maria Goretti · Chapecó (SC)</p>
+    <p class="italic">Terça a sexta, 15h às 23h · Sábado, 15h às 18h30 · Rodízio em sábados alternados, 19h30 às 23h · Brunch no 2º domingo, 11h às 14h</p>
+    <p><a href="https://instagram.com/cidrocafebar" rel="noopener">@cidrocafebar</a> · <a href={waLink()} rel="noopener">WhatsApp</a></p>
+  </footer>
+
+  <a class="whats-fixo btn btn--primary" href={waLink('Olá! Gostaria de fazer uma reserva.')} target="_blank" rel="noopener">Reservar pelo WhatsApp</a>
+
+  <dialog class="detalhe" data-dialog aria-labelledby="detalhe-nome">
+    <div class="frame detalhe-moldura">
+      <div data-dialog-body></div>
+      <form method="dialog"><button class="btn btn--secondary fechar">Fechar</button></form>
+    </div>
+  </dialog>
+</Base>
+
+<script>
+  import { status } from '../lib/hours';
+  import { nextRodizio } from '../lib/agenda';
+  import { fmtWeekdayDate } from '../lib/time';
+  import { reservationMessage, waLink } from '../lib/whatsapp';
+
+  type Moment = 'tarde' | 'petiscos' | 'jantar' | 'bar';
+  const root = document.documentElement;
+  const $ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => el.querySelector<T & Element>(s) as T | null;
+  const $$ = <T extends Element = HTMLElement>(s: string, el: ParentNode = document) => [...el.querySelectorAll<T & Element>(s)] as T[];
+  const panels = $$<HTMLElement>('[data-panel]');
+  const tabs = $$<HTMLAnchorElement>('[data-tab]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const canVT = () => 'startViewTransition' in document && !reduced.matches;
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const isMoment = (s: string): s is Moment => panels.some((p) => p.dataset.panel === s);
+  const panelOf = (m: string) => panels.find((p) => p.dataset.panel === m)!;
+  const current = () => root.dataset.moment as Moment;
+
+  /* ---------- status e rodízio (o HTML é estático; recalcula aqui) ---------- */
+  const st = $<HTMLElement>('[data-status]');
+  if (st?.dataset.status) {
+    const cfg = JSON.parse(st.dataset.status);
+    st.textContent = status(new Date(), cfg).label;
+    const d = nextRodizio(new Date(), cfg);
+    const dateEl = $('[data-rod-date]');
+    if (dateEl) dateEl.textContent = fmtWeekdayDate(d);
+    const link = $<HTMLAnchorElement>('[data-rod-link]');
+    if (link) link.href = waLink(reservationMessage({ kind: 'rodizio', date: d, time: cfg.from, people: 2 }));
+  }
+
+  /* ---------- abas ---------- */
+  const themeMeta = $<HTMLMetaElement>('meta[name="theme-color"]');
+  function apply(m: Moment) {
+    root.dataset.moment = m;
+    const isNoite = panelOf(m).classList.contains('noite');
+    root.classList.toggle('noite', isNoite);
+    themeMeta?.setAttribute('content', isNoite ? '#1C0809' : '#F2E8D5');
+    for (const t of tabs) {
+      if (t.dataset.tab === m) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    }
+    filter();
+    spy();
+  }
+
+  function go(m: Moment) {
+    if (m === current()) return;
+    history.replaceState(null, '', `#${m}`);
+    const nav = $('.abas')!;
+    const scrollBack = () => {
+      if (nav.getBoundingClientRect().top <= 0) scrollTo({ top: nav.offsetTop, behavior: 'instant' });
+    };
+    if (canVT()) {
+      document.startViewTransition(() => {
+        apply(m);
+        scrollBack();
+      });
+    } else {
+      apply(m);
+      scrollBack();
+    }
+  }
+
+  for (const t of tabs) {
+    t.addEventListener('click', (e) => {
+      e.preventDefault();
+      go(t.dataset.tab as Moment);
+    });
+  }
+  // setas trocam de aba (padrão de tablist)
+  $('.abas ul')?.addEventListener('keydown', (e) => {
+    const i = tabs.indexOf(document.activeElement as HTMLAnchorElement);
+    if (i < 0 || !['ArrowLeft', 'ArrowRight'].includes((e as KeyboardEvent).key)) return;
+    const next = tabs[(i + ((e as KeyboardEvent).key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
+    next.focus();
+    go(next.dataset.tab as Moment);
+  });
+  addEventListener('hashchange', () => {
+    const h = location.hash.slice(1);
+    if (isMoment(h)) go(h);
+  });
+
+  /* ---------- índice e scroll-spy ---------- */
+  let observer: IntersectionObserver | undefined;
+  function spy() {
+    observer?.disconnect();
+    const links = $$<HTMLAnchorElement>(`[data-index-for="${current()}"] a`);
+    const mark = (slug: string) => {
+      for (const l of links) {
+        const on = l.dataset.spy === slug;
+        if (on) l.setAttribute('aria-current', 'true');
+        else l.removeAttribute('aria-current');
+        if (on) {
+          const list = l.closest('.indice')!;
+          // barra rolável do celular: traz o link ativo para a vista sem mexer no scroll da página
+          if (list.scrollWidth > list.clientWidth) list.scrollTo({ left: l.offsetLeft - 16, behavior: 'smooth' });
+        }
+      }
+    };
+    observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) mark((visible[0].target as HTMLElement).id);
+      },
+      { rootMargin: '-25% 0px -65% 0px' },
+    );
+    for (const s of $$('[data-section]', panelOf(current()))) observer.observe(s);
+    if (links[0]) mark(links[0].dataset.spy!);
+  }
+  for (const a of $$<HTMLAnchorElement>('.indice a')) {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(a.dataset.spy!);
+      target?.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' });
+      history.replaceState(null, '', `#${a.dataset.spy}`);
+    });
+  }
+
+  /* ---------- busca e filtros ---------- */
+  const tools = $<HTMLFormElement>('[data-tools]')!;
+  const input = $<HTMLInputElement>('[data-search]', tools)!;
+  const checks = $$<HTMLInputElement>('[data-filter]', tools);
+  const result = $('[data-result]', tools)!;
+
+  function filter() {
+    const q = norm(input.value);
+    const want = checks.filter((c) => c.checked).map((c) => c.value);
+    const active = q !== '' || want.length > 0;
+    const counts: Record<string, number> = {};
+    for (const p of panels) {
+      let n = 0;
+      for (const sec of $$('[data-section]', p)) {
+        let k = 0;
+        for (const it of $$('[data-item]', sec)) {
+          const tags = it.dataset.tags!.split(' ');
+          const ok = (!q || it.dataset.search!.includes(q)) && want.every((t) => tags.includes(t));
+          it.hidden = !ok;
+          if (ok) k++;
+        }
+        sec.hidden = k === 0;
+        n += k;
+      }
+      counts[p.dataset.panel!] = n;
+      const empty = $('[data-empty]', p)!;
+      empty.hidden = n > 0;
+    }
+    // dicas de "em outras abas" (precisa das contagens completas)
+    for (const p of panels) {
+      const el = $('[data-elsewhere]', p)!;
+      const others = panels
+        .filter((o) => o !== p && counts[o.dataset.panel!]! > 0)
+        .map((o) => `<a href="#${o.dataset.panel}" data-goto="${o.dataset.panel}">${tabs.find((t) => t.dataset.tab === o.dataset.panel)!.textContent} (${counts[o.dataset.panel!]})</a>`);
+      el.innerHTML = others.length ? `Em outras abas: ${others.join(' · ')}` : '';
+    }
+    const n = counts[current()] ?? 0;
+    result.textContent = active ? (n === 1 ? '1 item' : `${n} itens`) : '';
+    for (const l of $$<HTMLAnchorElement>('.indice a')) {
+      const sec = document.getElementById(l.dataset.spy!);
+      l.parentElement!.hidden = !!sec?.hidden;
+    }
+  }
+  input.addEventListener('input', filter);
+  for (const c of checks) c.addEventListener('change', filter);
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const goto = t.closest<HTMLAnchorElement>('[data-goto]');
+    if (goto) {
+      e.preventDefault();
+      go(goto.dataset.goto as Moment);
+    }
+    if (t.closest('[data-clear]')) {
+      input.value = '';
+      for (const c of checks) c.checked = false;
+      filter();
+      input.focus();
+    }
+  });
+
+  /* ---------- detalhe do item (<dialog>) ---------- */
+  const dialog = $<HTMLDialogElement>('[data-dialog]')!;
+  const body = $('[data-dialog-body]', dialog)!;
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-open]');
+    if (!btn) return;
+    const article = btn.closest<HTMLElement>('[data-item]')!;
+    const name = $('.name', article)!;
+    const fill = () => {
+      const clone = article.cloneNode(true) as HTMLElement;
+      clone.removeAttribute('id');
+      $('[data-open]', clone)?.remove();
+      const cn = $('.name', clone)!;
+      cn.id = 'detalhe-nome';
+      cn.style.viewTransitionName = 'item-nome';
+      name.style.viewTransitionName = '';
+      body.replaceChildren(clone);
+      // o diálogo herda o tema do painel do item
+      dialog.classList.toggle('noite', !!article.closest('.noite'));
+      dialog.showModal();
+    };
+    if (canVT()) {
+      // só o nome participa; painel, título e logo ficam de fora (ver CSS html.vt-item)
+      root.classList.add('vt-item');
+      name.style.viewTransitionName = 'item-nome';
+      document.startViewTransition(fill).finished.finally(() => root.classList.remove('vt-item'));
+    } else fill();
+  });
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close(); // clique no fundo fecha
+  });
+  dialog.addEventListener('close', () => {
+    const cn = $('.name', body);
+    if (cn) cn.style.viewTransitionName = '';
+  });
+
+  apply(isMoment(current()) ? current() : 'tarde');
+  // o script inline tirou o #aba da URL (para não rolar); devolve sem rolar
+  // O script inline tirou o #aba da URL (para não rolar); devolve sem rolar.
+  // Sem JS, os painéis têm id="bar" e os links de aba pulam até eles. Com JS, o id muda
+  // para "painel-bar": no Chromium, replaceState com um hash que bate num id rola a página.
+  for (const p of panels) p.id = `painel-${p.dataset.panel}`;
+  if (!location.hash) history.replaceState(null, '', `#${current()}`);
+</script>
+
+<style>
+  /* ---------- visibilidade das abas (CSS lê o data-moment do script inline) ---------- */
+  :global(html[data-moment]) [data-panel],
+  :global(html[data-moment]) [data-index-for] { display: none; }
+  :global(html[data-moment='tarde']) :is([data-panel='tarde'], [data-index-for='tarde']),
+  :global(html[data-moment='petiscos']) :is([data-panel='petiscos'], [data-index-for='petiscos']),
+  :global(html[data-moment='jantar']) :is([data-panel='jantar'], [data-index-for='jantar']),
+  :global(html[data-moment='bar']) :is([data-panel='bar'], [data-index-for='bar']) { display: block; }
+  :global(html[data-moment='tarde']) [data-panel='tarde'],
+  :global(html[data-moment='petiscos']) [data-panel='petiscos'],
+  :global(html[data-moment='jantar']) [data-panel='jantar'],
+  :global(html[data-moment='bar']) [data-panel='bar'] { view-transition-name: painel; }
+  :global(html[data-moment]) [data-panel] .titulo { view-transition-name: none; }
+  :global(html[data-moment='tarde']) [data-panel='tarde'] .titulo,
+  :global(html[data-moment='petiscos']) [data-panel='petiscos'] .titulo,
+  :global(html[data-moment='jantar']) [data-panel='jantar'] .titulo,
+  :global(html[data-moment='bar']) [data-panel='bar'] .titulo { view-transition-name: titulo; }
+
+  /* ---------- troca de aba: cores 0,8 s, conteúdo desliza 24 px, título por máscara ---------- */
+  :global(::view-transition-old(root)),
+  :global(::view-transition-new(root)) { animation-duration: 0.8s; animation-timing-function: var(--ease-palco); }
+  :global(::view-transition-group(painel)) { animation-duration: 0.5s; }
+  :global(::view-transition-old(painel)) { animation: 0.25s var(--ease-saida) both sai-cena; }
+  :global(::view-transition-new(painel)) { animation: 0.5s var(--ease-entrada) 0.1s both entra-cena; }
+  :global(::view-transition-old(titulo)) { animation: 0.2s var(--ease-saida) both some; }
+  :global(::view-transition-new(titulo)) { animation: 0.8s var(--ease-palco) both mascara; }
+  :global(::view-transition-group(item-nome)) { animation-duration: 0.45s; animation-timing-function: var(--ease-palco); }
+  /* abrir um item: só o nome voa; o resto apenas esmaece rápido */
+  :global(html.vt-item) :is([data-panel], .titulo, .marca) { view-transition-name: none !important; }
+  :global(html.vt-item::view-transition-old(root)),
+  :global(html.vt-item::view-transition-new(root)) { animation-duration: 0.3s; }
+  @keyframes -global-sai-cena { to { opacity: 0; transform: translateY(-24px); } }
+  @keyframes -global-entra-cena { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes -global-some { to { opacity: 0; } }
+  @keyframes -global-mascara { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+  /* ---------- topo ---------- */
+  .topo {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--s-3);
+    max-width: var(--page);
+    margin: 0 auto;
+    padding: var(--s-2) var(--s-4);
+  }
+  .marca { display: block; view-transition-name: logo; }
+  .logo { width: 116px; height: auto; }
+  .logo--cream { display: none; }
+  :global(html.noite) .logo--wine { display: none; }
+  :global(html.noite) .logo--cream { display: block; }
+  .estacao { font-size: var(--t-small); text-align: center; }
+  .status { display: flex; align-items: center; gap: 0.6em; font-size: var(--t-small); }
+  .vela {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--acc); flex: none;
+    animation: vela 2.4s ease-in-out infinite;
+  }
+  @keyframes vela { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+  /* ---------- abas ---------- */
+  .abas {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    border-block: 1px solid var(--rule);
+  }
+  .abas ul { display: flex; justify-content: center; gap: var(--s-1); margin: 0 auto; padding: 0.5rem var(--s-2); max-width: var(--page); }
+  .aba {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s-3);
+    font-family: var(--f-caps); font-weight: 600; font-size: 1rem; letter-spacing: 0.2em;
+    text-decoration: none; color: var(--fg);
+    transition: background-color var(--dur-micro) var(--ease-entrada), color var(--dur-micro) var(--ease-entrada);
+  }
+  .aba:hover { background: color-mix(in srgb, var(--acc) 10%, transparent); }
+  .aba[aria-current='true'] { background: var(--fg); color: var(--bg); }
+
+  /* ---------- layout ---------- */
+  .layout { max-width: var(--page); margin: 0 auto; padding: 0 var(--s-4); }
+  @media (min-width: 900px) {
+    .layout { display: grid; grid-template-columns: 13rem 1fr; gap: var(--s-8); }
+    .indice { position: sticky; top: calc(62px + var(--s-4)); align-self: start; padding-top: var(--s-8); max-height: calc(100vh - 62px - var(--s-4)); overflow: auto; }
+    .indice-lista a { display: block; padding: 0.375rem 0 0.375rem var(--s-2); border-left: 1px solid var(--rule); }
+    .indice-lista a[aria-current='true'] { border-left: 2px solid var(--acc); padding-left: calc(var(--s-2) - 1px); }
+  }
+  .indice-lista { padding: 0; margin: 0; }
+  .indice-lista a {
+    font-family: var(--f-caps); font-weight: 500; font-size: 0.9375rem; letter-spacing: 0.14em;
+    text-decoration: none; color: var(--fg); opacity: 0.75;
+  }
+  .indice-lista a:hover, .indice-lista a[aria-current='true'] { opacity: 1; }
+  /* sem JS, o índice lista tudo empilhado; com JS, só a aba ativa */
+  :global(html:not(.js)) .indice { display: none; }
+  :global(html:not(.js)) .layout { display: block; }
+
+  @media (max-width: 899px) {
+    .layout { padding: 0 var(--s-3); }
+    .indice {
+      position: sticky; top: 62px; z-index: 9;
+      margin: 0 calc(-1 * var(--s-3));
+      background: var(--bg); border-bottom: 1px solid var(--rule);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .indice::-webkit-scrollbar { display: none; }
+    .indice-lista { white-space: nowrap; padding: 0 var(--s-2); }
+    :global(html[data-moment]) .indice-lista[data-index-for] { display: none; }
+    :global(html[data-moment='tarde']) .indice-lista[data-index-for='tarde'],
+    :global(html[data-moment='petiscos']) .indice-lista[data-index-for='petiscos'],
+    :global(html[data-moment='jantar']) .indice-lista[data-index-for='jantar'],
+    :global(html[data-moment='bar']) .indice-lista[data-index-for='bar'] { display: flex; }
+    .indice-lista li { flex: none; }
+    .indice-lista a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.75rem; border-bottom: 2px solid transparent; }
+    .indice-lista a[aria-current='true'] { border-bottom-color: var(--acc); }
+  }
+
+  /* ---------- ferramentas ---------- */
+  /* só existe com JS; html.js entra no <head> antes da 1ª pintura, então não desloca nada */
+  :global(html:not(.js)) .ferramentas { display: none; }
+  .ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding-top: var(--s-4); }
+  .busca {
+    flex: 1 1 16rem; display: flex; align-items: center; gap: 0.5rem;
+    border-bottom: 1px solid var(--rule); min-height: 44px;
+  }
+  .busca input {
+    flex: 1; min-width: 0; border: 0; background: transparent; padding: 0.5rem 0;
+    font-size: 1.0625rem; font-style: italic;
+  }
+  .busca input::placeholder { color: var(--fg); opacity: 0.6; }
+  .busca input:focus { outline: none; }
+  .busca:focus-within { border-bottom-color: var(--acc); box-shadow: 0 1px 0 var(--acc); }
+  .filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; }
+  .filtro { position: relative; display: inline-flex; }
+  .filtro input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .filtro span {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.875rem;
+    border: 1px solid var(--rule);
+    font-family: var(--f-caps); font-weight: 500; font-size: 0.8125rem; letter-spacing: 0.2em;
+  }
+  .filtro input:checked + span { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .filtro input:focus-visible + span { outline: 2px solid var(--acc); outline-offset: 3px; }
+  .resultado { font-size: var(--t-small); min-width: 5em; }
+
+  /* ---------- painéis ---------- */
+  .painel {
+    background: var(--bg); color: var(--fg);
+    padding: var(--s-6) 0 var(--s-8);
+  }
+  /* sem JS os painéis empilham, cada um no seu tema, de ponta a ponta */
+  :global(html:not([data-moment])) .painel {
+    box-shadow: 0 0 0 100vmax var(--bg);
+    clip-path: inset(0 -100vmax);
+  }
+  .painel-cabeca { text-align: center; margin-bottom: var(--s-4); }
+  .titulo { font-size: var(--t-h2); }
+  .painel-cabeca .label { margin-top: var(--s-1); }
+  /* ---------- folhas: cada seção é uma página do cardápio impresso ---------- */
+  .secao { scroll-margin-top: 130px; }
+  .folha {
+    --canto-tam: clamp(54px, 8vw, 92px);
+    position: relative;
+    margin-top: var(--s-4);
+    /* embaixo, espaço para os cantos e o filete não encostarem no último item */
+    padding: calc(var(--canto-tam) * 0.55) clamp(1.25rem, 6vw, 5rem) calc(var(--canto-tam) * 1.1);
+    /* papel um pouco mais claro que o fundo (na noite, um toque) */
+    background: color-mix(in srgb, var(--bg), #fffaf0 38%);
+  }
+  :global(html.noite) .folha, .noite .folha { background: color-mix(in srgb, var(--bg), #EFE2CB 4%); }
+  /* os quatro cantos: o arabesco do cardápio impresso, espelhado, na cor do acento */
+  .canto {
+    position: absolute;
+    width: var(--canto-tam);
+    aspect-ratio: 330 / 333;
+    background: var(--acc);
+    -webkit-mask: var(--canto) no-repeat center / contain;
+    mask: var(--canto) no-repeat center / contain;
+    pointer-events: none;
+  }
+  .canto--ie { left: 0.6rem; bottom: 0.6rem; }
+  .canto--id { right: 0.6rem; bottom: 0.6rem; transform: scaleX(-1); }
+  .canto--se { left: 0.6rem; top: 0.6rem; transform: scaleY(-1); }
+  .canto--sd { right: 0.6rem; top: 0.6rem; transform: scale(-1, -1); }
+  /* o filete que liga os cantos de baixo, como no impresso */
+  .folha::after {
+    content: '';
+    position: absolute;
+    left: calc(0.6rem + var(--canto-tam) * 0.96);
+    right: calc(0.6rem + var(--canto-tam) * 0.96);
+    bottom: calc(0.6rem + var(--canto-tam) * 0.115);
+    height: 1px;
+    background: var(--acc);
+    opacity: 0.85;
+  }
+  .folha-cabeca { text-align: center; margin-bottom: var(--s-2); }
+  .secao-titulo { font-size: clamp(2.25rem, 1.8rem + 2vw, 3.25rem); font-weight: 400; color: var(--fg); }
+  .nota { font-size: var(--t-small); margin-top: 0.125rem; }
+  .extras { text-align: center; font-size: var(--t-small); margin-bottom: var(--s-2); }
+  .itens { display: grid; gap: 0 var(--s-8); }
+  @media (min-width: 1100px) { .itens { grid-template-columns: 1fr 1fr; } }
+  /* pratos: duas colunas como um livro aberto; o filete entre elas lembra a dobra */
+  @media (min-width: 1100px) {
+    .itens--prato { column-gap: var(--s-12); background: linear-gradient(var(--rule), var(--rule)) center / 1px 100% no-repeat; }
+  }
+  .rodape-folha { text-align: center; font-size: 1rem; margin-top: var(--s-3); }
+  .vazio { text-align: center; padding: var(--s-6) 0; }
+  .vazio-outros { margin: var(--s-1) 0 var(--s-3); }
+  .vazio-outros:empty { display: none; }
+
+  /* ---------- rodízio ---------- */
+  .extras .mais { color: var(--acc); }
+  .rodizio {
+    background: var(--bg); color: var(--fg);
+    margin: 0 calc(-1 * var(--s-4)); padding: var(--s-6) var(--s-4);
+  }
+  @media (max-width: 899px) {
+    .rodizio { margin: 0 calc(-1 * var(--s-3)); padding: var(--s-4) var(--s-2); }
+  }
+  .rodizio-moldura {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3);
+    padding: var(--s-4); margin: 6px;
+  }
+  .rodizio-titulo { font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); color: var(--acc); }
+  .rodizio-quando { margin-top: var(--s-1); font-style: italic; }
+  .rodizio-menu { margin-top: var(--s-2); }
+  .rodizio-menu summary { cursor: pointer; font-size: 0.9375rem; letter-spacing: 0.2em; min-height: 44px; display: inline-flex; align-items: center; }
+  .rodizio-colunas { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--s-3); padding-top: var(--s-2); }
+  .rodizio-colunas .label { margin-bottom: var(--s-1); }
+  .rodizio-colunas li { font-style: italic; line-height: 1.5; }
+
+  /* ---------- rodapé ---------- */
+  .rodape {
+    text-align: center; padding: var(--s-6) var(--s-3) var(--s-8);
+    font-size: var(--t-small); border-top: 1px solid var(--rule);
+    display: grid; gap: var(--s-1);
+  }
+  .rodape a { text-underline-offset: 0.2em; }
+  .whats-fixo { display: none; }
+  @media (max-width: 899px) {
+    .whats-fixo {
+      display: flex; position: fixed; left: var(--s-2); right: var(--s-2); bottom: var(--s-2); z-index: 20;
+    }
+    .rodape { padding-bottom: calc(var(--s-8) + 48px); }
+    .topo { grid-template-columns: auto 1fr; padding: var(--s-2) var(--s-3); }
+    .estacao { display: none; }
+    .status { justify-self: end; }
+    .abas ul { justify-content: space-between; padding: 0.5rem; gap: 0; }
+    .aba { padding: 0 0.75rem; font-size: 0.9375rem; letter-spacing: 0.14em; }
+    /* filtros numa linha só, rolável */
+    .filtros {
+      flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
+      margin: 0 calc(-1 * var(--s-3)); padding: 0 var(--s-3); width: calc(100% + 2 * var(--s-3));
+    }
+    .filtro { flex: none; }
+    .filtro span { padding: 0 0.75rem; letter-spacing: 0.16em; }
+    .painel-cabeca .label { letter-spacing: 0.24em; }
+  }
+
+  /* ---------- detalhe ---------- */
+  .detalhe {
+    max-width: min(34rem, calc(100vw - 2rem)); width: 100%;
+    padding: 0; border: 0; background: var(--bg); color: var(--fg);
+    opacity: 1; transform: none;
+    transition: opacity var(--dur-cena) var(--ease-entrada), transform var(--dur-cena) var(--ease-entrada),
+      overlay var(--dur-cena) allow-discrete, display var(--dur-cena) allow-discrete;
+  }
+  .detalhe:not([open]) { opacity: 0; transform: translateY(12px); }
+  @starting-style { .detalhe[open] { opacity: 0; transform: translateY(12px); } }
+  .detalhe::backdrop { background: rgb(28 8 9 / 0.6); transition: opacity var(--dur-cena) var(--ease-entrada), overlay var(--dur-cena) allow-discrete, display var(--dur-cena) allow-discrete; }
+  .detalhe:not([open])::backdrop { opacity: 0; }
+  @starting-style { .detalhe[open]::backdrop { opacity: 0; } }
+  .detalhe-moldura { padding: var(--s-4) var(--s-3) var(--s-3); margin: 10px; }
+  .detalhe :global(.item) { padding: 0; }
+  .detalhe :global(.item--glass) { grid-template-columns: 48px 1fr; }
+  .detalhe :global(.item--glass .glass) { width: 48px; height: auto; }
+  .detalhe :global(.name) { font-size: 1.375rem; }
+  .detalhe :global(.desc) { font-size: 1.1875rem; margin-top: var(--s-1); }
+  .fechar { margin-top: var(--s-3); width: calc(100% - 8px); }
+</style>

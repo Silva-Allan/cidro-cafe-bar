@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import ornWine from '../assets/orn-wine.png';
+import ornGold from '../assets/orn-gold.png';
+
+interface Props {
+  /** vinho (sobre papel) ou ouro (sobre noite) */
+  tone?: 'wine' | 'gold';
+  width?: number;
+  class?: string;
+}
+const { tone = 'wine', width = 220, class: cls } = Astro.props;
+const src = tone === 'gold' ? ornGold : ornWine;
+---
+
+<Image
+  src={src}
+  alt=""
+  width={width}
+  widths={[width, width * 2]}
+  sizes={`${width}px`}
+  format="webp"
+  class:list={['ornament', cls]}
+  loading="lazy"
+  decoding="async"
+/>
+
+<style>
+  .ornament {
+    margin-inline: auto;
+    height: auto;
+  }
+</style>

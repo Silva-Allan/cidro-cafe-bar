@@ -1,0 +1,307 @@
+{
+  "season": "inverno-2026",
+  "sections": [
+    {
+      "slug": "cafes",
+      "title": "Cafés",
+      "moment": "tarde",
+      "extras": [
+        { "label": "Leite vegetal", "price": 4 },
+        { "label": "Chantilly", "price": 3 }
+      ],
+      "items": [
+        { "id": "espresso", "name": "Espresso", "price": 6 },
+        { "id": "espresso-duplo", "name": "Espresso duplo", "price": 10 },
+        { "id": "macchiato", "name": "Macchiato", "description": "Espresso com um toque de leite vaporizado.", "price": 12 },
+        { "id": "latte", "name": "Latte", "description": "Espresso e leite vaporizado.", "price": 12 },
+        { "id": "capuccino", "name": "Capuccino", "description": "Espresso duplo, leite vaporizado e canela.", "price": 14 },
+        { "id": "caramel-latte", "name": "Caramel latte", "description": "Espresso, leite vaporizado e caramelo.", "price": 16 },
+        { "id": "capuccino-com-chocolate", "name": "Capuccino com chocolate", "description": "Leite, chocolate em pó, café e canela.", "price": 16 },
+        { "id": "mocaccino", "name": "Mocaccino", "description": "Leite, chocolate em pó e café.", "price": 16 },
+        { "id": "capuccino-gelado", "name": "Capuccino gelado", "description": "Leite, chocolate em pó, café, canela e chantilly.", "price": 20 },
+        { "id": "cafe-tonica", "name": "Café tônica", "description": "Espresso duplo, suco de laranja, tônica e gelo.", "price": 18 }
+      ]
+    },
+    {
+      "slug": "chas",
+      "title": "Chás",
+      "note": "Servidos na xícara ou no bule",
+      "moment": "tarde",
+      "items": [
+        {
+          "id": "cha-aconchego",
+          "name": "Aconchego",
+          "description": "Camomila, melissa, capim-limão e laranja.",
+          "price": 12,
+          "variants": [{ "label": "Individual", "price": 12 }, { "label": "Bule", "price": 42 }]
+        },
+        {
+          "id": "cha-cidro",
+          "name": "Cidró",
+          "description": "Capim-cidró, lima e mel.",
+          "price": 12,
+          "variants": [{ "label": "Individual", "price": 12 }, { "label": "Bule", "price": 42 }]
+        }
+      ]
+    },
+    {
+      "slug": "toasts",
+      "title": "Toasts",
+      "moment": "tarde",
+      "items": [
+        { "id": "toast-margherita", "name": "Toast Margherita", "description": "Pão de fermentação natural tostado na manteiga, coberto por muçarela, tomate-cereja, manjericão e molho pesto.", "price": 28, "tags": ["sem-gluten"] },
+        { "id": "toast-figo-e-parma", "name": "Toast de figo e parma", "description": "Pão de fermentação natural tostado na manteiga, coberto por queijo brie, mel, figo e presunto parma.", "price": 38, "tags": ["sem-gluten"] },
+        { "id": "toast-avocado", "name": "Toast avocado", "description": "Pão de fermentação natural tostado na manteiga, coberto por pasta de abacate, ovos cremosos, páprica defumada, pimenta-do-reino e brotos.", "price": 26, "tags": ["sem-gluten"] },
+        { "id": "toast-vegan", "name": "Toast vegan", "description": "Pão de fermentação natural tostado no azeite de oliva, coberto com pasta de abacate, cogumelos frescos, tomate confit e alho-poró.", "price": 32, "tags": ["sem-gluten", "vegano"] }
+      ]
+    },
+    {
+      "slug": "saladas",
+      "title": "Saladas",
+      "moment": "tarde",
+      "items": [
+        { "id": "salada-com-mignon", "name": "Salada com mignon", "description": "Mix de folhas, tiras de filé mignon, cebola roxa, tomate-cereja, queijo parmesão e molho pesto.", "price": 46, "tags": ["sem-gluten"] },
+        { "id": "salada-com-salmao", "name": "Salada com salmão", "description": "Mix de folhas, salmão tostado, morango, manga, tomate-cereja, queijo brie e molho de mostarda e mel.", "price": 48, "tags": ["sem-gluten"] }
+      ]
+    },
+    {
+      "slug": "sandubas",
+      "title": "Sandubas",
+      "moment": "tarde",
+      "items": [
+        { "id": "sanduba-de-carne", "name": "Sanduba de carne", "description": "Pão de fermentação natural, carne de panela desfiada, queijo cheddar, picles, cebola roxa, rúcula e maionese da casa.", "price": 40 },
+        { "id": "sanduba-de-pernil", "name": "Sanduba de pernil", "description": "Pão de brioche recheado com pernil marinado na cerveja, creme de queijo, cebola caramelizada, maionese da casa e rúcula.", "price": 36 },
+        { "id": "sanduba-de-cogumelos", "name": "Sanduba de cogumelos", "description": "Pão de brioche, queijo gruyère, muçarela, cogumelos frescos, tomate, molho pesto e agrião.", "price": 34 },
+        { "id": "croissant", "name": "Croissant", "description": "Croissant recheado com queijo brie, geleia de damasco, presunto de Parma e rúcula fresca.", "price": 38 }
+      ]
+    },
+    {
+      "slug": "crepes",
+      "title": "Crepes",
+      "note": "Acompanham folhas verdes",
+      "moment": "tarde",
+      "items": [
+        { "id": "crepe-gorgonzola-e-carne", "name": "Crepe de gorgonzola e carne", "description": "Creme de gorgonzola, carne desfiada e cebola caramelizada.", "price": 34 },
+        { "id": "crepe-de-frango", "name": "Crepe de frango", "description": "Frango, milho, queijo muçarela e molho sugo.", "price": 32 },
+        { "id": "crepe-de-mucarela-e-pesto", "name": "Crepe de muçarela e pesto", "description": "Queijo muçarela, tomate confit e molho pesto.", "price": 30 }
+      ]
+    },
+    {
+      "slug": "doces",
+      "title": "Doces",
+      "moment": "tarde",
+      "items": [
+        { "id": "fondue-de-chocolate", "name": "Fondue de chocolate", "description": "Ganache de chocolate meio amargo, servida quente e acompanhada de frutas frescas: morango, uva verde, banana e kiwi.", "price": 89, "tags": ["serve-2"] },
+        { "id": "cheesecake", "name": "Cheesecake", "description": "Base de biscoito com cream cheese, coberta por geleia de frutas vermelhas.", "price": 24 },
+        { "id": "bolo-de-chocolate", "name": "Bolo de chocolate", "description": "Fatia de bolo de chocolate com camadas de brigadeiro belga, servido com creme inglês aromatizado com laranja.", "price": 28 },
+        { "id": "creme-brulee", "name": "Crème brûlée", "description": "Clássico francês elaborado com gemas e baunilha, aromatizado com capim-cidró, finalizado com uma crocante casquinha de açúcar e frutas vermelhas.", "price": 26 },
+        { "id": "strudel-com-sorvete", "name": "Strudel com sorvete", "description": "Massa filo crocante recheada com maçã, canela e creme patissière. Servido quente com sorvete de baunilha.", "price": 32 },
+        { "id": "tiramisu", "name": "Tiramisù", "description": "Camadas de biscoito champagne embebidas em café espresso e licor de Amaretto, intercaladas com um creme de queijo mascarpone, finalizado com cacau em pó.", "price": 28 },
+        { "id": "brownie-vegan", "name": "Brownie vegan", "description": "Brownie vegano servido com sorbet de morango.", "price": 28, "tags": ["vegano"] }
+      ]
+    },
+    {
+      "slug": "refrescos",
+      "title": "Refrescos",
+      "moment": "tarde",
+      "items": [
+        { "id": "agua-sem-gas", "name": "Água sem gás", "price": 6 },
+        { "id": "agua-com-gas", "name": "Água com gás", "price": 6 },
+        { "id": "agua-tonica", "name": "Água tônica", "price": 8 },
+        { "id": "agua-tonica-zero", "name": "Água tônica zero", "price": 8 },
+        { "id": "coca-cola", "name": "Coca-Cola", "price": 8 },
+        { "id": "coca-cola-zero", "name": "Coca-Cola zero", "price": 8 },
+        { "id": "suco-de-laranja", "name": "Suco de laranja integral", "price": 14 },
+        { "id": "suco-de-uva", "name": "Suco de uva integral", "price": 14 },
+        { "id": "soda-italiana", "name": "Soda italiana", "description": "Consulte a disponibilidade de sabores.", "price": 18 },
+        { "id": "baer-mate", "name": "Baer-Mate", "description": "Bebida gaseificada com mate, maçã e cafeína natural.", "price": 18 }
+      ]
+    },
+    {
+      "slug": "para-compartilhar",
+      "title": "Para compartilhar",
+      "moment": "petiscos",
+      "items": [
+        { "id": "pastel-de-queijo", "name": "Pastel de queijo (5 un.)", "description": "Pastel crocante recheado com queijo gruyère e muçarela, acompanhado de geleia de abacaxi com pimenta.", "price": 30 },
+        { "id": "bruschetta-siciliana", "name": "Bruschetta siciliana (4 un.)", "description": "Pão de fermentação natural tostado na manteiga, cream cheese, cubos de tomate, azeitonas pretas, azeite de oliva, raspas de limão-siciliano e queijo parmesão ralado.", "price": 30 },
+        { "id": "bruschetta-di-parma", "name": "Bruschetta di Parma (4 un.)", "description": "Pão de fermentação natural tostado na manteiga, queijo cottage, rúcula, presunto parma e redução de balsâmico.", "price": 38 },
+        { "id": "steak-tartar", "name": "Steak tartar (3 un.)", "description": "Filé mignon picado à faca, temperado com cebola roxa, picles, salsa, endro e mostarda Dijon. Servido na focaccia e finalizado com gema curada e brotos frescos.", "price": 56 },
+        { "id": "burrata", "name": "Burrata", "description": "Burrata de búfala, tomates confit e molho pesto, acompanhados de fatias de pão de fermentação natural tostados na manteiga.", "price": 68 },
+        { "id": "brie-empanado", "name": "Brie empanado", "description": "Queijo brie empanado na farinha de panko, nozes e mel. Acompanha fatias de pão de fermentação natural.", "price": 75 },
+        { "id": "arancini", "name": "Arancini (5 un.)", "description": "Arancini de costela desfiada com aioli de páprica defumada.", "price": 32 },
+        { "id": "canapes-de-salmao", "name": "Canapés de salmão (4 un.)", "description": "Cestinha crocante de massa filo recheada com guacamole, salmão marinado com limão e coentro, finalizada com sour cream e brotos.", "price": 58 }
+      ]
+    },
+    {
+      "slug": "pratos",
+      "title": "Menu do jantar",
+      "note": "Terça a sexta · das 19h às 22h30",
+      "moment": "jantar",
+      "available": { "from": "19:00", "to": "22:30" },
+      "items": [
+        { "id": "polvo", "name": "Polvo", "description": "Polvo salteado na manteiga de ervas, mousseline de batata-baroa, farofa de castanhas, tomate confit e gremolata.", "price": 99 },
+        { "id": "parmegiana", "name": "Parmegiana", "description": "Bife de filé mignon à milanesa, coberto por molho sugo e queijo muçarela, acompanhado de spaghetti ao molho bechamel.", "price": 69 },
+        { "id": "gnocchi-com-mignon", "name": "Gnocchi com mignon", "description": "Gnocchi de batata na fonduta de queijo parmesão, nozes tostadas e filé mignon grelhado ao molho pesto.", "price": 78 },
+        { "id": "ravioli", "name": "Ravioli", "description": "Ravioli feito na casa, recheado com abóbora, queijo parmesão e especiarias, finalizado na manteiga de sálvia.", "price": 56 },
+        { "id": "risoto-com-entrecot", "name": "Risoto com entrecot", "description": "Risoto de queijo parmesão e limão-siciliano, acompanhado de entrecot grelhado ao molho chimichurri.", "price": 92 },
+        { "id": "salmao-ao-framboesa", "name": "Salmão ao framboesa", "description": "Salmão grelhado ao molho de framboesa, mousseline de batata-doce, brócolis na manteiga e farofa de castanhas.", "price": 84 },
+        { "id": "confit-de-pato", "name": "Confit de pato", "description": "Risoto cítrico com limão-siciliano, limão-cravo e laranja, acompanhado de sobrecoxa de pato confitado, aioli de páprica defumada e brotos de agrião.", "price": 89 },
+        { "id": "salmao-assado", "name": "Salmão assado", "description": "Salmão assado ao molho de limão-siciliano, batatas sauté e legumes na manteiga.", "price": 82 },
+        { "id": "risoto-ao-gorgonzola", "name": "Risoto ao gorgonzola", "description": "Risoto de queijo gorgonzola com iscas de carne, finalizado com nata e cebola crispy.", "price": 59 },
+        { "id": "spaghetti-nero-al-limone", "name": "Spaghetti nero al limone", "description": "Spaghetti negro na fonduta de queijo parmesão com limão-siciliano, acompanhado de camarão à milanesa.", "price": 92 },
+        { "id": "strogonoff-de-carne", "name": "Strogonoff de carne", "description": "Arroz branco, batata frita e strogonoff de carne com cogumelo champignon.", "price": 67 },
+        { "id": "strogonoff-vegan", "name": "Strogonoff vegan", "description": "Arroz branco, batata frita e strogonoff de cogumelo champignon.", "price": 56, "tags": ["vegano"] }
+      ]
+    },
+    {
+      "slug": "drinks",
+      "title": "Drinks",
+      "moment": "bar",
+      "items": [
+        { "id": "drink-cidro", "name": "Cidró", "description": "Rum, limão-siciliano, xarope e espuma de cidró.", "price": 34, "tags": ["autoral"], "glass": "coupe" },
+        { "id": "negroni", "name": "Negroni", "description": "Gin, vermute rosso e campari.", "price": 40, "glass": "rocks" },
+        { "id": "whisky-sour", "name": "Whisky sour", "description": "Whisky, açúcar e limão-siciliano.", "price": 38, "glass": "rocks" },
+        { "id": "margot", "name": "Margot", "description": "Vodka, limão-siciliano, açúcar e maracujá.", "price": 34, "tags": ["autoral"], "glass": "coupe" },
+        { "id": "espresso-martini", "name": "Espresso martini", "description": "Vodka, café espresso e xarope de café.", "price": 34, "glass": "martini" },
+        { "id": "fitzgerald", "name": "Fitzgerald", "description": "Gin, limão-siciliano, açúcar e angostura.", "price": 35, "glass": "coupe" },
+        { "id": "old-fashioned", "name": "Old fashioned", "description": "Whisky bourbon, xarope de açúcar e angostura.", "price": 38, "glass": "rocks" },
+        { "id": "aperol-spritz", "name": "Aperol spritz", "description": "Aperol e espumante demi-sec.", "price": 35, "glass": "taca" },
+        { "id": "amelie", "name": "Amélie", "description": "Tequila, Cointreau, limão-siciliano, mel e goiaba.", "price": 40, "tags": ["autoral"], "glass": "coupe" },
+        { "id": "kir-royal", "name": "Kir royal", "description": "Licor de cassis, espumante demi-sec e cereja amarena.", "price": 35, "glass": "flute" },
+        { "id": "cosmopolitan", "name": "Cosmopolitan", "description": "Vodka, licor triple sec e xarope de cranberry.", "price": 34, "glass": "martini" },
+        { "id": "charlotte", "name": "Charlotte", "description": "Licor 43, licor limoncello, angostura e limão-siciliano.", "price": 42, "tags": ["autoral"], "glass": "rocks" },
+        { "id": "minerva", "name": "Minerva", "description": "Gin, flor de sabugueiro, limão-siciliano e espumante.", "price": 36, "tags": ["autoral"], "glass": "flute" },
+        { "id": "carajillo", "name": "Carajillo", "description": "Café espresso e Licor 43.", "price": 38, "glass": "rocks" }
+      ]
+    },
+    {
+      "slug": "cervejas",
+      "title": "Cervejas",
+      "moment": "bar",
+      "items": [
+        { "id": "heineken-330", "name": "Heineken 330 ml", "price": 12 },
+        { "id": "heineken-zero-330", "name": "Heineken zero 330 ml", "price": 12 },
+        { "id": "heineken-600", "name": "Heineken 600 ml", "price": 22 },
+        { "id": "stella-pure-gold-330", "name": "Stella Pure Gold 330 ml", "price": 12 },
+        { "id": "baden-baden-pilsen-600", "name": "Baden Baden Pilsen 600 ml", "price": 25 },
+        { "id": "baden-baden-witbier-600", "name": "Baden Baden Witbier 600 ml", "price": 25 },
+        { "id": "baden-baden-golden-600", "name": "Baden Baden Golden 600 ml", "price": 25 },
+        { "id": "baden-baden-ipa-600", "name": "Baden Baden IPA 600 ml", "price": 25 }
+      ]
+    },
+    {
+      "slug": "vinhos-brancos",
+      "title": "Vinhos brancos",
+      "moment": "bar",
+      "items": [
+        { "id": "tre-fradei-chardonnay", "name": "Tre Fradéi Chardonnay", "price": 30, "variants": [{ "label": "Taça", "price": 30 }], "origin": "Brasil" },
+        { "id": "corbelli-pinot-grigio", "name": "Corbelli Pinot Grigio", "price": 120, "variants": [{ "label": "Garrafa", "price": 120 }], "origin": "Itália" },
+        { "id": "lagarto-pintado-fresh", "name": "Lagarto Pintado Fresh Edition", "price": 142, "variants": [{ "label": "Garrafa", "price": 142 }], "origin": "Portugal" },
+        { "id": "lyngrove-sauvignon-blanc", "name": "Lyngrove Collection Sauvignon Blanc", "price": 148, "variants": [{ "label": "Garrafa", "price": 148 }], "origin": "África do Sul" },
+        { "id": "don-guerino-torrontes", "name": "Don Guerino Torrontés Vintage", "price": 164, "variants": [{ "label": "Garrafa", "price": 164 }], "origin": "Brasil" },
+        { "id": "miolo-cuvee-chardonnay", "name": "Miolo Cuvée Giuseppe Chardonnay", "price": 175, "variants": [{ "label": "Garrafa", "price": 175 }], "origin": "Brasil" },
+        { "id": "yali-wild-swan", "name": "Yali Wild Swan Sauvignon Blanc", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Chile" }
+      ]
+    },
+    {
+      "slug": "vinhos-roses",
+      "title": "Vinhos rosés",
+      "moment": "bar",
+      "items": [
+        { "id": "casa-relvas-pompom", "name": "Casa Relvas Rosé Pompom", "price": 208, "variants": [{ "label": "Garrafa", "price": 208 }], "origin": "Portugal" },
+        { "id": "casa-valduga-origem-rose", "name": "Casa Valduga Origem Rosé", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Chile" },
+        { "id": "garzon-rose-pinot-noir", "name": "Garzón Estate Rosé Pinot Noir", "price": 160, "variants": [{ "label": "Garrafa", "price": 160 }], "origin": "Uruguai" },
+        { "id": "san-telmo-rose", "name": "San Telmo Rosé", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Argentina" }
+      ]
+    },
+    {
+      "slug": "vinhos-tintos",
+      "title": "Vinhos tintos",
+      "moment": "bar",
+      "items": [
+        { "id": "tre-fradei-cabernet-merlot", "name": "Tre Fradéi Cabernet e Merlot", "price": 30, "variants": [{ "label": "Taça", "price": 30 }], "origin": "Brasil" },
+        { "id": "miolo-cuvee-merlot-cabernet", "name": "Miolo Cuvée Giuseppe Merlot/Cabernet Sauvignon", "price": 170, "variants": [{ "label": "Garrafa", "price": 170 }], "origin": "Brasil" },
+        { "id": "zolla-primitivo", "name": "Zolla Primitivo", "price": 284, "variants": [{ "label": "Garrafa", "price": 284 }], "origin": "Itália" },
+        { "id": "allume-cabernet-franc", "name": "Allumé Cabernet Franc", "price": 170, "variants": [{ "label": "Garrafa", "price": 170 }], "origin": "Brasil" },
+        { "id": "marselan-cavaleri", "name": "Marselan da Cavaleri", "price": 114, "variants": [{ "label": "Garrafa", "price": 114 }], "origin": "Brasil" },
+        { "id": "don-guerino-malbec", "name": "Don Guerino Malbec Vintage", "price": 182, "variants": [{ "label": "Garrafa", "price": 182 }], "origin": "Brasil" },
+        { "id": "casa-valduga-terroir-merlot", "name": "Casa Valduga Terroir Merlot", "price": 162, "variants": [{ "label": "Garrafa", "price": 162 }], "origin": "Brasil" },
+        { "id": "escudo-rojo-syrah", "name": "Escudo Rojo Syrah", "price": 252, "variants": [{ "label": "Garrafa", "price": 252 }], "origin": "Chile" },
+        { "id": "menage-a-trois-dark-red", "name": "Ménage à Trois Dark Red Blend", "price": 238, "variants": [{ "label": "Garrafa", "price": 238 }], "origin": "Estados Unidos" },
+        { "id": "wakefield-promised-land", "name": "Wakefield Promised Land Shiraz", "price": 190, "variants": [{ "label": "Garrafa", "price": 190 }], "origin": "Austrália" },
+        { "id": "casa-valduga-origem-merlot", "name": "Casa Valduga Origem Merlot", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Chile" },
+        { "id": "cordero-con-piel-de-lobo", "name": "Cordero con Piel de Lobo Malbec", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Argentina" }
+      ]
+    },
+    {
+      "slug": "espumantes",
+      "title": "Espumantes",
+      "moment": "bar",
+      "items": [
+        { "id": "nero-celebration-moscatel", "name": "Nero Celebration Moscatel", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Brasil" },
+        { "id": "nero-celebration-brut", "name": "Nero Celebration Brut", "price": 99, "variants": [{ "label": "Garrafa", "price": 99 }], "origin": "Brasil" },
+        { "id": "casa-valduga-arte-demi-sec", "name": "Casa Valduga Arte Demi-sec", "price": 139, "variants": [{ "label": "Garrafa", "price": 139 }], "origin": "Brasil" },
+        { "id": "casa-valduga-arte-brut", "name": "Casa Valduga Arte Brut", "price": 139, "variants": [{ "label": "Garrafa", "price": 139 }], "origin": "Brasil" },
+        { "id": "valentina-cuvee-brut-rose", "name": "Valentina Cuvée Brut Rosé", "price": 180, "variants": [{ "label": "Garrafa", "price": 180 }], "origin": "Itália" },
+        { "id": "freixenet-prosecco-brut", "name": "Freixenet Prosecco Brut", "price": 180, "variants": [{ "label": "Garrafa", "price": 180 }], "origin": "Espanha" },
+        { "id": "freixenet-asti-moscatel", "name": "Freixenet Asti Moscatel", "price": 208, "variants": [{ "label": "Garrafa", "price": 208 }], "origin": "Espanha" },
+        { "id": "casa-valduga-premivm-rose", "name": "Casa Valduga Premivm Demi-sec Rosé", "price": 152, "variants": [{ "label": "Garrafa", "price": 152 }], "origin": "Brasil" },
+        { "id": "chandon-brut", "name": "Chandon Brut", "price": 240, "variants": [{ "label": "Garrafa", "price": 240 }], "origin": "Brasil" }
+      ]
+    },
+    {
+      "slug": "doses",
+      "title": "Doses",
+      "moment": "bar",
+      "items": [
+        { "id": "jack-daniels", "name": "Whisky Jack Daniel's", "price": 30, "origin": "Estados Unidos" },
+        { "id": "bulleit-bourbon", "name": "Whisky Bulleit Bourbon", "price": 45, "origin": "Estados Unidos" },
+        { "id": "chivas-12", "name": "Whisky Chivas Regal 12 anos", "price": 40, "origin": "Escócia" },
+        { "id": "chivas-18", "name": "Whisky Chivas Regal 18 anos", "price": 85, "origin": "Escócia" },
+        { "id": "royal-salute-21", "name": "Whisky Royal Salute 21 anos", "price": 150, "origin": "Escócia" }
+      ]
+    }
+  ],
+  "rodizio": {
+    "anchor": "2026-12-05",
+    "everyDays": 14,
+    "price": 96,
+    "from": "19:30",
+    "to": "23:00",
+    "skip": [],
+    "reservas": { "abreDiasAntes": 7, "abreAs": "10:00" },
+    "menu": {
+      "massas": [
+        "Sorrentino caprese",
+        "Ravioli de nozes e ricota",
+        "Ravioli 4 queijos",
+        "Sorrentino de cabotiá",
+        "Carbonara",
+        "Lasanha à bolonhesa",
+        "Conchiglione de ricota e figo",
+        "Gnocchi com iscas de mignon e gorgonzola",
+        "Rondelli de espinafre"
+      ],
+      "risotos": [
+        "Frango com tomate seco e salsa",
+        "Camarão com coco",
+        "Queijos com salmão",
+        "Carne seca e gorgonzola",
+        "Cogumelos e alho-poró"
+      ],
+      "aperitivos": [
+        "Frango à passarinho",
+        "Mandioquinha com bacon",
+        "Almofadas de queijo gouda",
+        "Arancini de salmão"
+      ]
+    }
+  },
+  "brunch": {
+    "rule": "second-sunday",
+    "from": "11:00",
+    "to": "14:00",
+    "price": null,
+    "reservas": { "abreDiasAntes": 7, "abreAs": "10:00" }
+  }
+}
