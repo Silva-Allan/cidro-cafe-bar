@@ -36,7 +36,17 @@ Para trocar ou acrescentar uma foto:
 3. Rode `npm run fotos`: ele aplica o tratamento da casa (tons quentes, preto puxado para o vinho, grão e vinheta) e grava `src/assets/fotos/<nome>.jpg`.
 4. Aponte o item em `src/data/media.ts` para o arquivo. O build gera AVIF/WebP em vários tamanhos.
 
-## Publicar (Cloudflare Pages)
+## Publicar (Vercel)
+
+O site está na Vercel. O `vercel.json` cuida de tudo:
+- **`cleanUrls`**: serve `/cardapio` a partir de `cardapio.html`. Sem isso, o cardápio dá 404, porque o build gera páginas como arquivo (`build.format: 'file'`);
+- **cabeçalhos de segurança e de cache**, os mesmos do `public/_headers` (que só vale no Cloudflare).
+
+Configuração do projeto na Vercel: *Framework* Astro, *Build Command* `npm run build`, *Output Directory* `dist`. O Node vem do `engines` do `package.json` (22.23.4 ou mais).
+
+**Rebuild semanal:** em *Settings → Git → Deploy Hooks*, crie um hook e chame-o toda segunda-feira (por exemplo, com um GitHub Action agendado: `curl -X POST <url-do-hook>`), para as datas no HTML não ficarem velhas.
+
+## Publicar (Cloudflare Pages, alternativa)
 
 - **Build command:** `npm run build` · **Output directory:** `dist` · **Node:** 24 (`.nvmrc`; o Astro 7 exige 22.23.4 ou mais).
 - `public/_headers` já configura cache longo para `/_astro/*` (arquivos com hash) e revalidação para o HTML.

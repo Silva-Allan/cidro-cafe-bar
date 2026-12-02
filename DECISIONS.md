@@ -202,3 +202,7 @@ Cada item: o que a especificação pedia, o que foi feito e por quê.
 
 96. **GitHub Actions** (`.github/workflows/ci.yml`), a cada push na `main` e a cada pull request: `npm ci`, testes, build (com `astro check`), verificação de motion no Chromium e de Safari no WebKit (nativo no Ubuntu do runner). Se falhar, as capturas ficam como artefato por 7 dias. O Lighthouse ficou de fora do CI, porque varia de uma execução para outra; roda localmente com `npm run lighthouse`. Os passos foram simulados num contêiner Ubuntu limpo antes do commit.
 97. **Dependabot** (`.github/dependabot.yml`): npm toda segunda às 8h (atualizações menores juntas num PR só; majors separadas) e GitHub Actions mensalmente. Alertas de segurança chegam independentemente do agendamento. O CI testa cada PR antes do merge.
+
+## Hospedagem na Vercel (02/12/2026)
+
+98. **Site publicado na Vercel**, não no Cloudflare Pages previsto pela especificação. O `vercel.json` liga `cleanUrls`: com `build.format: 'file'`, o cardápio sai como `cardapio.html`, e a Vercel, ao contrário do Cloudflare, não serve `/cardapio` a partir dele, daí o 404. Os cabeçalhos de segurança e de cache do `public/_headers` foram replicados no `vercel.json`, porque a Vercel ignora o `_headers`. `engines.node` (≥ 22.23.4) no `package.json` garante a versão do Node no build.
