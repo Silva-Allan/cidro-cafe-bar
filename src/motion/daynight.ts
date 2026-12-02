@@ -2,16 +2,32 @@ import { gsap } from 'gsap';
 import { COLORS } from './tokens';
 
 /**
+ * A versão CSS (scroll-driven) está funcionando de fato? O `CSS.supports` não basta:
+ * o WebKit (Safari 26–27) diz suportar `timeline-scope`, mas não liga a animação do
+ * <html> à linha do tempo declarada no Ato 4 (ela fica sem `timeline` e não anda).
+ */
+function cssViradaFunciona(): boolean {
+  if (!CSS.supports('animation-timeline: view()')) return false;
+  const anim = document.documentElement
+    .getAnimations()
+    .find((a) => (a as CSSAnimation).animationName === 'virada');
+  return !!anim && anim.timeline != null;
+}
+
+/**
  * Ato 4 · papel → noite. O caminho principal é CSS scroll-driven (styles/motion.css).
- * Isto só roda onde `animation-timeline: view()` não existe (ex.: Firefox hoje).
+ * Isto só roda onde ele não funciona: Firefox (sem `animation-timeline`) e Safari
+ * (sem a ligação via `timeline-scope`). A classe `tema-js` desliga a versão CSS.
  */
 export function dayNightFallback(reduce: boolean): void {
-  if (CSS.supports('animation-timeline: view()')) return;
+  if (cssViradaFunciona()) return;
   const root = document.documentElement;
   root.classList.add('tema-js');
   const tarde = { '--bg': COLORS.papel, '--fg': COLORS.tinta, '--acc': COLORS.tinta, '--rule': COLORS.ruleTarde, '--ouro-on': 0 };
   const noite = { '--bg': COLORS.noite, '--fg': COLORS.creme, '--acc': COLORS.ouro, '--rule': COLORS.ruleNoite, '--ouro-on': 1 };
-  const trigger = { trigger: '#momentos', start: 'top 60%', end: '+=80%' };
+  // refreshPriority -1: recalcula depois dos pins dos Atos 2 e 3 (criados depois e acima do
+  // Ato 4); senão a posição do Ato 4 sai sem o espaço dos pins e a virada acontece cedo demais
+  const trigger = { trigger: '#momentos', start: 'top 60%', end: '+=80%', refreshPriority: -1 };
 
   if (reduce) {
     // troca direta no meio do trecho

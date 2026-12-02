@@ -14,7 +14,8 @@
     "lighthouse": "node scripts/lighthouse.mjs",
     "fotos": "node scripts/fotos.mjs",
     "mapa": "node scripts/mapa.mjs",
-    "favicon": "node scripts/favicon.mjs"
+    "favicon": "node scripts/favicon.mjs",
+    "verify:webkit": "sh scripts/verify-webkit.sh"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",

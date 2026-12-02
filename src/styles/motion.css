@@ -47,7 +47,8 @@
   :root:has(#momentos) { animation-timing-function: steps(1, jump-end); }
   .ato3 .peca-texto, .ato4 .cabeca { opacity: 1 !important; }
 }
-/* fallback por JS (ScrollTrigger) */
+/* fallback por JS (ScrollTrigger): desliga a animação CSS (no Safari ela existe mas não anda) */
+html.tema-js:root { animation: none !important; }
 html.tema-js .virada { background: var(--bg) !important; }
 html.tema-js [data-ouro] { opacity: var(--ouro-on, 1); }
 html.tema-js :is(.ato3 .peca-texto, .ato4 .cabeca) { opacity: var(--tinta-op, 1); }
