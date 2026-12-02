@@ -105,6 +105,24 @@ async function scrollTo(page, sel, offset = 0) {
   await ctx.close();
 }
 
+/* ---------- cardápio: animações da troca de aba ---------- */
+{
+  // Regressão: as animações de troca de aba ficaram sem rodar (nome de @keyframes errado)
+  // e o navegador caía no cruzamento padrão; o estado final parecia certo. Aqui se confere que
+  // as animações do projeto estão de fato em execução durante a transição.
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(`http://localhost:${PORT}/cardapio#tarde`);
+  await page.waitForTimeout(600);
+  await page.click('[data-tab=jantar]');
+  await page.waitForTimeout(120);
+  const nomes = await page.evaluate(() => [...new Set(document.getAnimations().map((a) => a.animationName))]);
+  const esperadas = ['sai-cena', 'entra-cena', 'some', 'mascara'];
+  const faltando = esperadas.filter((n) => !nomes.includes(n));
+  check(faltando.length === 0, `troca de aba usa as animações do projeto${faltando.length ? ' (faltando: ' + faltando.join(', ') + ')' : ''}`);
+  await ctx.close();
+}
+
 /* ---------- celular ---------- */
 {
   const ctx = await browser.newContext({ ...devices['iPhone 13'], browserName: undefined });

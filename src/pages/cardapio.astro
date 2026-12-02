@@ -421,23 +421,28 @@ const tags = Object.entries(TAG_LABEL);
   :global(html[data-moment='jantar']) [data-panel='jantar'] .titulo,
   :global(html[data-moment='bar']) [data-panel='bar'] .titulo { view-transition-name: titulo; }
 
-  /* ---------- troca de aba: cores 0,8 s, conteúdo desliza 24 px, título por máscara ---------- */
+  /* ---------- troca de aba: cores 0,8 s, conteúdo desliza 24 px, título por máscara ----------
+     Tudo na mesma duração e curva da página (root): o conteúdo do cardápio troca de cor junto
+     com o resto, e não antes. O título antigo some rápido e só então o novo se revela, para os
+     dois nunca aparecerem sobrepostos. */
   :global(::view-transition-old(root)),
   :global(::view-transition-new(root)) { animation-duration: 0.8s; animation-timing-function: var(--ease-palco); }
-  :global(::view-transition-group(painel)) { animation-duration: 0.5s; }
-  :global(::view-transition-old(painel)) { animation: 0.25s var(--ease-saida) both sai-cena; }
-  :global(::view-transition-new(painel)) { animation: 0.5s var(--ease-entrada) 0.1s both entra-cena; }
-  :global(::view-transition-old(titulo)) { animation: 0.2s var(--ease-saida) both some; }
-  :global(::view-transition-new(titulo)) { animation: 0.8s var(--ease-palco) both mascara; }
+  :global(::view-transition-group(painel)) { animation-duration: 0.8s; animation-timing-function: var(--ease-palco); }
+  :global(::view-transition-old(painel)) { animation: 0.8s var(--ease-palco) both sai-cena; }
+  :global(::view-transition-new(painel)) { animation: 0.8s var(--ease-palco) both entra-cena; }
+  :global(::view-transition-group(titulo)) { animation-duration: 0.8s; }
+  :global(::view-transition-old(titulo)) { animation: 0.15s var(--ease-saida) both some; }
+  :global(::view-transition-new(titulo)) { animation: 0.65s var(--ease-palco) 0.15s both mascara; }
   :global(::view-transition-group(item-nome)) { animation-duration: 0.45s; animation-timing-function: var(--ease-palco); }
   /* abrir um item: só o nome voa; o resto apenas esmaece rápido */
   :global(html.vt-item) :is([data-panel], .titulo, .marca) { view-transition-name: none !important; }
   :global(html.vt-item::view-transition-old(root)),
   :global(html.vt-item::view-transition-new(root)) { animation-duration: 0.3s; }
-  @keyframes -global-sai-cena { to { opacity: 0; transform: translateY(-24px); } }
-  @keyframes -global-entra-cena { from { opacity: 0; transform: translateY(24px); } }
-  @keyframes -global-some { to { opacity: 0; } }
-  @keyframes -global-mascara { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* nomes de @keyframes no Astro já são globais (não usar o prefixo -global-, que é do Svelte) */
+  @keyframes sai-cena { to { opacity: 0; } } /* a antiga só esmaece no lugar: mover abria uma fresta */
+  @keyframes entra-cena { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes some { to { opacity: 0; } }
+  @keyframes mascara { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 
   /* ---------- topo ---------- */
   .topo {
