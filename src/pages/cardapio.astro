@@ -222,6 +222,12 @@ const tags = Object.entries(TAG_LABEL);
   function go(m: Moment) {
     if (m === current()) return;
     history.replaceState(null, '', `#${m}`);
+    // resposta imediata ao toque: a aba clicada se destaca já, antes da View Transition
+    // (que fotografa a tela antes de trocar e, em aparelho lento, pode levar centenas de ms)
+    for (const t of tabs) {
+      if (t.dataset.tab === m) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    }
     const nav = $('.abas')!;
     const scrollBack = () => {
       if (nav.getBoundingClientRect().top <= 0) scrollTo({ top: nav.offsetTop, behavior: 'instant' });

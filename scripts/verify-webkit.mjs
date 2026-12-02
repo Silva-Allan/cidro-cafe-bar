@@ -79,16 +79,28 @@ for (const [nome, ctxOpts] of [
   const c = await page.evaluate(() => ({ m: document.documentElement.dataset.moment, y: scrollY, folhas: document.querySelectorAll('.folha').length }));
   check(c.m === 'bar' && c.y === 0, `#bar abre a aba Bar no topo (momento=${c.m}, y=${c.y})`);
   await page.click('[data-tab=tarde]');
-  await page.waitForTimeout(1000);
-  check((await page.evaluate(() => document.documentElement.dataset.moment)) === 'tarde', 'troca de aba');
+  // a aba clicada se destaca na hora; o conteúdo troca depois da View Transition fotografar
+  // a tela (sem placa de vídeo, como no CI, isso pode passar de 1 s): espera até 5 s
+  const destaque = await page.evaluate(() => document.querySelector('[data-tab=tarde]').getAttribute('aria-current'));
+  check(destaque === 'true', 'aba clicada se destaca na hora');
+  const trocou = await page
+    .waitForFunction(() => document.documentElement.dataset.moment === 'tarde', null, { timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  check(trocou, 'troca de aba');
   await page.fill('[data-search]', 'brulee');
   await page.waitForTimeout(200);
   const achou = await page.evaluate(() => [...document.querySelectorAll('[data-panel=tarde] [data-item]')].filter((e) => !e.hidden).map((e) => e.dataset.item));
   check(achou.includes('creme-brulee'), `busca sem acento acha "Crème brûlée" (${achou.join(',')})`);
   await page.fill('[data-search]', '');
   await page.click('#item-creme-brulee [data-open]');
-  await page.waitForTimeout(900);
-  check(await page.evaluate(() => document.querySelector('dialog').open), 'detalhe do item abre');
+  // o detalhe também abre por View Transition: espera o estado (até 5 s), não um tempo fixo
+  const abriu = await page
+    .waitForFunction(() => document.querySelector('dialog').open, null, { timeout: 5000 })
+    .then(() => true)
+    .catch(() => false);
+  check(abriu, 'detalhe do item abre');
+  await page.waitForTimeout(600); // deixa a animação de entrada terminar antes da captura
   await page.screenshot({ path: `${OUT}/${nome}-cardapio-detalhe.png` });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
