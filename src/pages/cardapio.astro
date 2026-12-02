@@ -428,9 +428,22 @@ const tags = Object.entries(TAG_LABEL);
   :global(::view-transition-old(root)),
   :global(::view-transition-new(root)) { animation-duration: 0.8s; animation-timing-function: var(--ease-palco); }
   :global(::view-transition-group(painel)) { animation-duration: 0.8s; animation-timing-function: var(--ease-palco); }
-  :global(::view-transition-old(painel)) { animation: 0.8s var(--ease-palco) both sai-cena; }
-  :global(::view-transition-new(painel)) { animation: 0.8s var(--ease-palco) both entra-cena; }
+  /* o conteúdo antigo sai rápido e o novo entra logo depois: os textos nunca se sobrepõem.
+     A cor não descasa, porque o fundo vem da página (o painel não pinta fundo com JS). */
+  :global(::view-transition-old(painel)) { animation: 0.3s var(--ease-entrada) both sai-cena; }
+  :global(::view-transition-new(painel)) { animation: 0.65s var(--ease-entrada) 0.15s both entra-cena; }
   :global(::view-transition-group(titulo)) { animation-duration: 0.8s; }
+  /* cruzamento sem "furo": a mistura padrão do navegador, que se perde ao trocar as animações */
+  :global(::view-transition-old(painel)),
+  :global(::view-transition-new(painel)) { mix-blend-mode: plus-lighter; }
+  /* o que é fixo na tela ganha camada própria, acima do conteúdo que desliza; senão o botão do
+     WhatsApp e a barra de abas apareciam desbotados por baixo do cardápio durante a troca */
+  .abas { view-transition-name: abas; }
+  .indice { view-transition-name: indice; }
+  .whats-fixo { view-transition-name: whats; }
+  :global(::view-transition-group(abas)),
+  :global(::view-transition-group(indice)),
+  :global(::view-transition-group(whats)) { animation-duration: 0.8s; animation-timing-function: var(--ease-palco); }
   :global(::view-transition-old(titulo)) { animation: 0.15s var(--ease-saida) both some; }
   :global(::view-transition-new(titulo)) { animation: 0.65s var(--ease-palco) 0.15s both mascara; }
   :global(::view-transition-group(item-nome)) { animation-duration: 0.45s; animation-timing-function: var(--ease-palco); }
@@ -553,6 +566,10 @@ const tags = Object.entries(TAG_LABEL);
     background: var(--bg); color: var(--fg);
     padding: var(--s-6) 0 var(--s-8);
   }
+  /* Com JS (abas), o painel não pinta fundo: a cor vem da página. Se pintasse, a "foto" do painel
+     na troca de aba levaria o fundo junto e apareceria como um retângulo de outro tom. Sem JS,
+     cada painel mantém o fundo do seu tema (estão empilhados). */
+  :global(html[data-moment]) .painel { background: transparent; }
   /* sem JS os painéis empilham, cada um no seu tema, de ponta a ponta */
   :global(html:not([data-moment])) .painel {
     box-shadow: 0 0 0 100vmax var(--bg);
