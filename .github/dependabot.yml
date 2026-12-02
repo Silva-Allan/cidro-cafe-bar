@@ -1,0 +1,25 @@
+# Atualizações automáticas de dependências: o Dependabot abre pull requests, e o CI testa cada
+# um antes do merge. Correções de segurança chegam assim que publicadas, independentemente
+# do agendamento abaixo.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '08:00'
+      timezone: America/Sao_Paulo
+    open-pull-requests-limit: 5
+    groups:
+      # atualizações pequenas juntas num PR só; majors vêm separadas, para revisar com calma
+      menores:
+        update-types: [minor, patch]
+    labels: [dependencias]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+      timezone: America/Sao_Paulo
+    labels: [dependencias]

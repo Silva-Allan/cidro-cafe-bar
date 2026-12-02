@@ -16,6 +16,7 @@ npm run lighthouse       # Lighthouse mobile em / e /cardapio → docs/lighthous
 npm run pdf              # PDF A5 do cardápio da estação → docs/cardapio-<estação>.pdf (depois do build)
 npm run fotos            # trata as fotos (recorte, tons da casa, grão, vinheta) → src/assets/fotos/
 npm run mapa             # redesenha o mapa do Ato VI a partir de scripts/mapa/osm.json (--baixar atualiza os dados)
+npm run verify:webkit    # Safari (WebKit) de desktop e iPhone, no contêiner oficial do Playwright (podman/docker)
 ```
 
 ## Trocar o cardápio da estação
@@ -55,6 +56,10 @@ Observações:
 - Editar o destino depende do plano do bit.ly. Se a conta não permitir, crie um link novo para `/cardapio` e reimprima os QR codes, ou gere os QR direto para `https://<seu-domínio>/cardapio` (sem depender do bit.ly).
 - Para abrir já numa aba, use o hash: `/cardapio#bar` (mesas do balcão), `/cardapio#jantar`.
 - Mantenha o PDF antigo no Drive por algumas semanas, para links compartilhados por fora.
+
+## CI
+
+A cada push na `main` e a cada pull request, o GitHub Actions roda testes, build e as verificações de motion (Chromium) e de Safari (WebKit). O Dependabot abre PRs de atualização toda segunda-feira, e o CI testa cada um.
 
 ## Documentos
 

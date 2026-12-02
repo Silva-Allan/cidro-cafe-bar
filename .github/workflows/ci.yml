@@ -1,0 +1,55 @@
+# CI do site do Cidró: a cada push e pull request, roda testes, build e as verificações
+# de motion (Chromium) e de Safari (WebKit). Se algo falhar, as capturas ficam como artefato.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Testes (agenda, horários, reservas, cardápio)
+        run: npm test
+
+      - name: Build (astro check + site estático)
+        run: npm run build
+
+      - name: Navegadores do Playwright (Chromium e WebKit)
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Motion (Chromium)
+        run: node scripts/verify-motion.mjs
+
+      - name: Safari (WebKit)
+        run: node scripts/verify-webkit.mjs
+
+      - name: Capturas para diagnóstico
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capturas
+          path: |
+            docs/screens/motion/
+            docs/screens/webkit/
+          retention-days: 7
