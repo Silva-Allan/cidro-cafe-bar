@@ -28,7 +28,7 @@ describe('status', () => {
     expect(status(sp('2026-12-05', '21:00'), r)).toEqual({ open: true, label: 'Rodízio agora · até 23h' });
   });
   it('sábado sem rodízio, à noite: domingo comum e segunda pulam até terça', () => {
-    expect(status(sp('2026-12-12', '20:00'), r).label).toBe('Fechado · abre amanhã às 11h'); // 13/12 é brunch
+    expect(status(sp('2026-12-12', '20:00'), r).label).toBe('Fechado · abre amanhã às 11h30'); // 13/12 é brunch
     expect(status(sp('2026-12-05', '23:30'), r).label).toBe('Fechado · abre terça às 15h'); // 06/12 sem brunch
   });
   it('2º domingo: brunch', () => {

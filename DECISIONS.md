@@ -133,7 +133,7 @@ Cada item: o que a especificação pedia, o que foi feito e por quê.
     - no hover (só com ponteiro fino), o cartão sobe 6 px e a foto aproxima para 104%;
     - só `transform` e `opacity`.
 72. **Fotos do Ato 4:** recortes refeitos para mostrar a borda e a guarnição das taças (o pé corta um pouco: as taças são mais altas que um quadro 4:3); vinheta mais leve, grão 9 → 5, nitidez discreta e +3% de brilho.
-73. **Janela de reservas do rodízio e do brunch** (`reservas` no `menu.json`): abre `abreDiasAntes` dias antes, às `abreAs`, e fecha no início do evento. Padrão provisório: 7 dias, 10h (**confirmar com a casa**). O fuso é fixo em −03:00, porque o Brasil não tem horário de verão desde 2019.
+73. **Janela de reservas do rodízio e do brunch** (`reservas` no `menu.json`): abre `abreDiasAntes` dias antes, às `abreAs`, e fecha no início do evento. Padrão: 3 dias, 10h, porque a casa costuma anunciar o rodízio 2 ou 3 dias antes (o horário das 10h segue **a confirmar com a casa**). O fuso é fixo em −03:00, porque o Brasil não tem horário de verão desde 2019.
 74. **Contagem no cartão-convite:**
     - antes da janela: "Reservas abrem em" + dias/horas/min/seg, e o botão bloqueado mostra quando abre;
     - com a janela aberta: "Faltam para o rodízio/brunch", e o botão libera;
@@ -213,3 +213,4 @@ Cada item: o que a especificação pedia, o que foi feito e por quê.
     - com JS, o painel não pinta fundo (a cor vem só da página; sem JS, cada painel mantém o seu);
     - `plus-lighter` no cruzamento do conteúdo;
     - o conteúdo antigo sai em 0,3 s com curva que desacelera, e o novo entra a partir de 0,15 s, quando o antigo está com 4% de opacidade (antes, 87%): os textos não se sobrepõem.
+102. **Textos e brunch pelas publicações da casa** (stories "Menu" e "Brunch" do Instagram): a história do Ato II segue o texto assinado por Jardel e Vitor, levemente condensado para a web; o brunch virou "Banquete de brunch", das 11h30 às 14h, R$99 por pessoa, livre. O story do brunch é de cerca de 80 semanas atrás e diz "Domingos"; o site mantém o 2º domingo do mês até a casa confirmar a frequência e o preço atuais. Em telas de desktop baixas (até 860 px de altura), a tipografia da história fica mais compacta, para o texto inteiro caber durante o pin.

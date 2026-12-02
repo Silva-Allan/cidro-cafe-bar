@@ -269,7 +269,7 @@
     "from": "19:30",
     "to": "23:00",
     "skip": [],
-    "reservas": { "abreDiasAntes": 7, "abreAs": "10:00" },
+    "reservas": { "abreDiasAntes": 3, "abreAs": "10:00" },
     "menu": {
       "massas": [
         "Sorrentino caprese",
@@ -299,9 +299,9 @@
   },
   "brunch": {
     "rule": "second-sunday",
-    "from": "11:00",
+    "from": "11:30",
     "to": "14:00",
-    "price": null,
-    "reservas": { "abreDiasAntes": 7, "abreAs": "10:00" }
+    "price": 99,
+    "reservas": { "abreDiasAntes": 3, "abreAs": "10:00" }
   }
 }

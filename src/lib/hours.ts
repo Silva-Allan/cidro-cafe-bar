@@ -1,5 +1,5 @@
 import type { Moment, Rodizio } from '../data/schema';
-import { isBrunchDay, isRodizioDay } from './agenda';
+import { BRUNCH, isBrunchDay, isRodizioDay } from './agenda';
 import { addDays, fmtHour, hm, WEEKDAYS, zoned, type IsoDate } from './time';
 
 type RodizioCfg = Pick<Rodizio, 'anchor' | 'everyDays' | 'skip' | 'from' | 'to'>;
@@ -20,7 +20,7 @@ export function slotsFor(date: IsoDate, weekday: number, r: RodizioCfg): Slot[] 
     if (isRodizioDay(date, r)) s.push({ kind: 'rodizio', from: hm(r.from), to: hm(r.to) });
     return s;
   }
-  if (weekday === 0 && isBrunchDay(date)) return [{ kind: 'brunch', from: hm('11:00'), to: hm('14:00') }];
+  if (weekday === 0 && isBrunchDay(date)) return [{ kind: 'brunch', from: hm(BRUNCH.from), to: hm(BRUNCH.to) }];
   return [];
 }
 

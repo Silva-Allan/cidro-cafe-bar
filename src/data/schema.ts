@@ -53,7 +53,7 @@ export const Reservas = z.object({
   abreAs: Time,
 });
 export type Reservas = z.infer<typeof Reservas>;
-const RESERVAS_PADRAO: Reservas = { abreDiasAntes: 7, abreAs: '10:00' };
+const RESERVAS_PADRAO: Reservas = { abreDiasAntes: 3, abreAs: '10:00' };
 
 export const Rodizio = z.object({
   anchor: IsoDate,

@@ -24,6 +24,12 @@ export function nextRodizio(now: Date, r: Pick<Rodizio, 'anchor' | 'everyDays' |
   return candidate;
 }
 
+/**
+ * Horário do brunch. Repete `brunch.from`/`brunch.to` do menu.json para o script do
+ * cabeçalho não carregar o JSON inteiro; um teste garante que os dois batem.
+ */
+export const BRUNCH = { from: '11:30', to: '14:00' } as const;
+
 /** 2º domingo do mês de `year`/`month` (1–12). */
 export function secondSunday(year: number, month: number): IsoDate {
   const first = `${year}-${String(month).padStart(2, '0')}-01`;

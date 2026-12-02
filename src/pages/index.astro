@@ -29,7 +29,7 @@ const r = menu.rodizio;
 const b = menu.brunch;
 const rodDate = fmtLongDate(nextRodizio(now, r));
 const brunchDate = fmtLongDate(nextBrunch(now, b));
-const brunchPrice = b.price ? `R$${b.price} por pessoa` : '[PREÇO]';
+const brunchPrice = b.price ? `R$${b.price} por pessoa, livre` : '[PREÇO]';
 
 // Ato 2: 4 peças soltas ao redor do texto (desktop) e 4 numa fileira abaixo
 const soltas = WALL.slice(0, 4);
@@ -137,11 +137,12 @@ const MAPS = SITE.geo
           <h2 class="script h2" id="ato2-titulo">Nossa história</h2>
           <Ornament width={200} />
           <p>
-            O Cidró nasceu do amor por louças e objetos de decoração. Garimpando em antiquários e feiras, sem pressa, fomos juntando peça por peça até ter um café-bar inteiro de época.
+            O Cidró nasceu como a materialização de um sonho. O nosso amor por louças e objetos de decoração nos fez começar a garimpar em feiras e antiquários, sem pretensão, mas com um horizonte: um café-bar montado somente com peças de época. Algumas viagens amadureceram a ideia, e o momento certo chegou.
           </p>
-          <p>O nome vem do capim-cidró: o chá e o mate doce na casa da avó, o aroma que traz aconchego e aquece a alma.</p>
-          <p class="italic">Paredes repletas, onde o vazio não encontra lugar.</p>
-          <p class="script assinatura">Jardel e Vitor</p>
+          <p>O próprio nome carrega significado. O capim-cidró nos leva às memórias da infância, ao chá e ao mate doce na casa da avó, com aquele cheiro que traz aconchego e aquece a alma.</p>
+          <p>Cada peça de louça, com suas curvas e florais delicados, carrega mais do que beleza: nos transporta para outros tempos, para outros modos de sentir e viver.</p>
+          <p class="italic">Um convite a reviver memórias e a sentir o afeto que emana das paredes repletas, onde o vazio não encontra lugar.</p>
+          <p class="script assinatura">Com carinho, Jardel e Vitor</p>
         </div>
         <div class="fileira">
           {fileira.map((m) => (
@@ -217,9 +218,9 @@ const MAPS = SITE.geo
         <InviteCard
           kind="brunch"
           date={brunchDate}
-          title="Brunch"
+          title="Banquete de brunch"
           when={`${fmtHour(hm(b.from))} às ${fmtHour(hm(b.to))} · ${brunchPrice}`}
-          text="Um convite a desacelerar. Buffet compartilhado para toda a família, no 2º domingo de cada mês."
+          text="Uma mesa farta, posta como um banquete, para se servir à vontade e sem pressa, no 2º domingo de cada mês. Venha viver essa experiência!"
           cta="Reservar o brunch"
           variant="secondary"
         />
@@ -328,6 +329,15 @@ const MAPS = SITE.geo
   .fileira :global(.ph--recorte .ph-img) { height: 200px; width: auto; }
   @media (min-width: 900px) {
     .louca--solta { position: absolute; left: var(--x); top: var(--y); width: var(--w); }
+  }
+  /* desktop baixo (notebooks de 720–860 px): o Ato II fica preso na tela durante o pin,
+     então a história inteira, até a assinatura, precisa caber de uma vez */
+  @media (min-width: 900px) and (max-height: 860px) {
+    .ato2 { padding-top: 4.5rem; }
+    .historia { gap: 0.75rem; max-width: 34rem; }
+    .historia .h2 { font-size: 3.25rem; margin-top: 0; }
+    .historia p { font-size: 1.0625rem; line-height: 1.5; }
+    .historia .assinatura { font-size: 1.875rem; margin-top: 0; }
   }
   @media (max-width: 899px) {
     .soltas, .fileira {

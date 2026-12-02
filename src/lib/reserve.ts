@@ -1,5 +1,5 @@
 import type { Brunch, Rodizio } from '../data/schema';
-import { isRodizioDay, nextBrunch, nextRodizio, secondSunday } from './agenda';
+import { BRUNCH, isRodizioDay, nextBrunch, nextRodizio, secondSunday } from './agenda';
 import { addDays, fmtHour, hm, weekdayOf, zoned, type IsoDate } from './time';
 import type { ReservationKind } from './whatsapp';
 
@@ -39,13 +39,13 @@ function range(from: string, to: string, stepMin = 30): string[] {
 
 /**
  * Horários que fazem sentido reservar, em "HH:MM".
- * Mesa: ter–sex 15h–22h; sábado só a tarde (15h–17h30). Rodízio: 19h30–21h30. Brunch: 11h–13h.
+ * Mesa: ter–sex 15h–22h; sábado só a tarde (15h–17h30). Rodízio: 19h30–21h30. Brunch: 11h30–13h.
  * Dia fechado: lista vazia.
  */
 export function timesFor(kind: ReservationKind, date: IsoDate): string[] {
   const wd = weekdayOf(date);
   if (kind === 'rodizio') return range('19:30', '21:30');
-  if (kind === 'brunch') return range('11:00', '13:00');
+  if (kind === 'brunch') return range(BRUNCH.from, '13:00');
   if (wd >= 2 && wd <= 5) return range('15:00', '22:00');
   if (wd === 6) return range('15:00', '17:30');
   return [];

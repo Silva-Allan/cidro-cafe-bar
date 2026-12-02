@@ -25,6 +25,6 @@ describe('reserve', () => {
     expect(timesFor('mesa', '2026-12-07')).toEqual([]); // segunda: fechado
     expect(timesFor('mesa', '2026-12-06')).toEqual([]); // domingo
     expect(timesFor('rodizio', '2026-12-05')).toEqual(['19:30', '20:00', '20:30', '21:00', '21:30']);
-    expect(timesFor('brunch', '2026-12-13')).toEqual(['11:00', '11:30', '12:00', '12:30', '13:00']);
+    expect(timesFor('brunch', '2026-12-13')).toEqual(['11:30', '12:00', '12:30', '13:00']);
   });
 });

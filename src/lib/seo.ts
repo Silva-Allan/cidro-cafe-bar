@@ -76,7 +76,7 @@ export function eventsLd(season: Season, now = new Date()) {
   }));
   const brunch = upcomingBrunches(now, b, 3).map((d) => ({
     ...base,
-    name: 'Brunch · Cidró',
+    name: 'Banquete de brunch · Cidró',
     description: 'Um convite a desacelerar. Buffet compartilhado para toda a família, no 2º domingo de cada mês.',
     startDate: `${d}T${b.from}:00-03:00`,
     endDate: `${d}T${b.to}:00-03:00`,

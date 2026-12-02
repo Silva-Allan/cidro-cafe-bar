@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isBrunchDay, isRodizioDay, nextBrunch, nextRodizio, secondSunday } from '../src/lib/agenda';
+import { BRUNCH, isBrunchDay, isRodizioDay, nextBrunch, nextRodizio, secondSunday } from '../src/lib/agenda';
 import { menu } from '../src/data/menu';
 
 /** Instante a partir de horário local de São Paulo (UTC−3, sem horário de verão). */
@@ -87,5 +87,11 @@ describe('menu.json', () => {
     for (const m of ['tarde', 'petiscos', 'jantar', 'bar'] as const) {
       expect(menu.sections.some((s) => s.moment === m)).toBe(true);
     }
+  });
+});
+
+describe('BRUNCH', () => {
+  it('bate com o horário do brunch no menu.json', () => {
+    expect(BRUNCH).toEqual({ from: menu.brunch.from, to: menu.brunch.to });
   });
 });

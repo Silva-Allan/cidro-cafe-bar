@@ -22,7 +22,7 @@ npm run verify:webkit    # Safari (WebKit) de desktop e iPhone, no contêiner of
 ## Trocar o cardápio da estação
 
 1. Edite `src/data/menu.json`. O build valida tudo com Zod (`src/data/schema.ts`): um erro de digitação derruba o build com a mensagem do problema.
-2. Datas sem rodízio vão em `rodizio.skip` (`AAAA-MM-DD`). O preço do brunch vai em `brunch.price` (hoje `null`, e o site mostra "[PREÇO]").
+2. Datas sem rodízio vão em `rodizio.skip` (`AAAA-MM-DD`). O preço do brunch vai em `brunch.price` (com `null`, o site mostra "[PREÇO]"). Se mudar o horário do brunch, mude também `BRUNCH` em `src/lib/agenda.ts` (um teste avisa se os dois não baterem).
 3. `npm run build && npm run pdf` gera também o PDF da estação, para imprimir ou mandar por WhatsApp.
 4. **Quando as reservas abrem:** em `rodizio.reservas` e `brunch.reservas`, `abreDiasAntes` (dias antes do evento) e `abreAs` (horário). As reservas fecham no início do evento. Os cartões do Ato 5 mostram a contagem e só liberam o botão dentro dessa janela.
 
