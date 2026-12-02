@@ -28,7 +28,7 @@ const CENAS = [
  * de fundo local a partir dos originais; qualquer ferramenta serve (remove.bg, Photoshop,
  * "Remover fundo" do Canva/iPhone): o importante é o PNG com transparência.
  */
-const PECAS = ['xicara-floral', 'bailarina', 'prato-pintado', 'taca-coupe', 'busto', 'colher-prata', 'talheres', 'taca-vinho'];
+const PECAS = ['busto', 'taca-vinho', 'prato-pintado', 'taca-coupe'];
 
 /** PRNG determinístico (mulberry32): o grão sai igual a cada execução. */
 function rng(seed) {

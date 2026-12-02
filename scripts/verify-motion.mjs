@@ -138,7 +138,7 @@ async function scrollTo(page, sel, offset = 0) {
     parede: document.querySelectorAll('.ato2 .louca[data-reveal]').length,
     giro: !document.querySelector('[data-giro]')?.hidden,
   }));
-  check(mob.parede === 8, `celular: parede entra peça a peça (${mob.parede}/8 com entrada)`);
+  check(mob.parede === 4, `celular: parede entra peça a peça (${mob.parede}/4 com entrada)`);
   check(mob.giro, 'celular: botão do giroscópio disponível');
   await page.locator('[data-vitrine]').scrollIntoViewIfNeeded();
   await page.waitForTimeout(3500);
