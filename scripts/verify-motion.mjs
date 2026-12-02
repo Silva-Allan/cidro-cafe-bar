@@ -1,14 +1,13 @@
 // Verifica as regras de motion da especificação (§8) no build de produção.
 // Uso: npm run build && node scripts/verify-motion.mjs
 import { chromium, devices } from '@playwright/test';
-import { spawn } from 'node:child_process';
+import { servir } from './servidor.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const PORT = 4331;
 const URL = `http://localhost:${PORT}/`;
 const OUT = 'docs/screens/motion';
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'pipe' });
-await new Promise((res) => server.stdout.on('data', (d) => String(d).includes(String(PORT)) && res()));
+const server = await servir(PORT);
 await mkdir(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
@@ -167,6 +166,6 @@ async function scrollTo(page, sel, offset = 0) {
 }
 
 await browser.close();
-server.kill();
+await server.fechar();
 console.log(failures ? `\n${failures} falha(s)` : '\nTudo certo.');
 process.exit(failures ? 1 : 0);

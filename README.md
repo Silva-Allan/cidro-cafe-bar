@@ -37,7 +37,7 @@ Para trocar ou acrescentar uma foto:
 
 ## Publicar (Cloudflare Pages)
 
-- **Build command:** `npm run build` · **Output directory:** `dist` · **Node:** 22 ou superior.
+- **Build command:** `npm run build` · **Output directory:** `dist` · **Node:** 24 (`.nvmrc`; o Astro 7 exige 22.23.4 ou mais).
 - `public/_headers` já configura cache longo para `/_astro/*` (arquivos com hash) e revalidação para o HTML.
 - **Rebuild semanal.** O site é estático: "aberto agora", próximas datas e aba do momento são recalculados no navegador, mas o HTML e o JSON-LD dos eventos guardam as datas do dia do build. Crie um *Deploy Hook* no Cloudflare Pages e chame-o toda segunda-feira, por exemplo com um Cron Trigger de Worker ou um GitHub Action agendado (`curl -X POST <deploy-hook-url>`).
 - Ajuste o domínio em `astro.config.mjs` (`site`) e em `src/data/site.ts` (`url`). Hoje estão com `https://cidrocafebar.com.br`, provisório.

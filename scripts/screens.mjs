@@ -1,7 +1,7 @@
 // Screenshots Playwright em 390, 768 e 1440 px, salvos em docs/screens/.
 // Uso: npm run build && npm run screens [-- nome-da-pagina ...]
 import { chromium } from '@playwright/test';
-import { spawn } from 'node:child_process';
+import { servir } from './servidor.mjs';
 import { mkdir } from 'node:fs/promises';
 
 const PORT = 4329;
@@ -46,11 +46,7 @@ const SHOTS = {
 };
 
 const only = process.argv.slice(2);
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'pipe' });
-await new Promise((res, rej) => {
-  server.stdout.on('data', (d) => String(d).includes(String(PORT)) && res());
-  server.on('exit', (c) => rej(new Error(`preview saiu com ${c}`)));
-});
+const server = await servir(PORT);
 
 await mkdir('docs/screens', { recursive: true });
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
@@ -96,5 +92,5 @@ try {
   }
 } finally {
   await browser.close();
-  server.kill();
+  await server.fechar();
 }

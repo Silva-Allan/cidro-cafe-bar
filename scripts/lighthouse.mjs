@@ -4,7 +4,7 @@
 import lighthouse from 'lighthouse';
 import * as chromeLauncher from 'chrome-launcher';
 import { chromium } from '@playwright/test';
-import { spawn } from 'node:child_process';
+import { servir } from './servidor.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const PORT = 4333;
@@ -14,8 +14,7 @@ const PAGES = [
 ];
 const RUNS = 3; // mediana de 3 execuções, para reduzir ruído
 
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'pipe' });
-await new Promise((res) => server.stdout.on('data', (d) => String(d).includes(String(PORT)) && res()));
+const server = await servir(PORT);
 await mkdir('docs/lighthouse', { recursive: true });
 
 const chrome = await chromeLauncher.launch({
@@ -57,7 +56,7 @@ try {
   }
 } finally {
   chrome.kill();
-  server.kill();
+  await server.fechar();
 }
 console.table(summary);
 await writeFile('docs/lighthouse/resumo.json', JSON.stringify(summary, null, 2));

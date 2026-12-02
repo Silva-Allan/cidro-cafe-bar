@@ -30,10 +30,12 @@
   :root:has(#momentos) {
     timeline-scope: --virada;
     animation: virada linear both;
-    animation-timeline: --virada;
     /* ~80 vh de rolagem a partir de quando o Ato 4 ocupa a tela */
     animation-range: cover 18% cover 56%;
   }
+  /* animation-timeline numa regra à parte, com outro seletor: o minificador do Vite 8 juntava
+     as duas no atalho `animation`, que não aceita a linha do tempo, e o navegador descartava tudo */
+  html:root:has(#momentos) { animation-timeline: --virada; }
   #momentos { view-timeline: --virada block; }
   .virada { background: var(--bg) !important; }
   [data-ouro] { opacity: var(--ouro-on); }

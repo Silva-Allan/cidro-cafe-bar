@@ -1,15 +1,14 @@
 // Gera o PDF do cardápio da estação a partir de /cardapio/print (A5).
 // Uso: npm run build && npm run pdf
 import { chromium } from '@playwright/test';
-import { spawn } from 'node:child_process';
+import { servir } from './servidor.mjs';
 import { readFile } from 'node:fs/promises';
 
 const PORT = 4332;
 const { season } = JSON.parse(await readFile('src/data/menu.json', 'utf8'));
 const out = `docs/cardapio-${season}.pdf`;
 
-const server = spawn('npx', ['astro', 'preview', '--port', String(PORT)], { stdio: 'pipe' });
-await new Promise((res) => server.stdout.on('data', (d) => String(d).includes(String(PORT)) && res()));
+const server = await servir(PORT);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
@@ -20,5 +19,5 @@ try {
   console.log('✓', out);
 } finally {
   await browser.close();
-  server.kill();
+  await server.fechar();
 }
