@@ -34,7 +34,7 @@
     "@types/node": "^24.19.4",
     "@types/three": "^0.187.0",
     "lighthouse": "^13.6.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
   "engines": {
