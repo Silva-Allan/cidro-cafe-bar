@@ -31,7 +31,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^24.19.4",
+    "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "lighthouse": "^13.6.0",
     "typescript": "^5.9.3",
